@@ -1,0 +1,148 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 620" role="img" aria-label="VLM-Hallucination-Probe Architecture Diagram">
+  <defs>
+    <marker id="arr-n" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M1 1.5 L8.5 5 L1 8.5 z" fill="#1B365D"/>
+    </marker>
+    <marker id="arr-t" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M1 1.5 L8.5 5 L1 8.5 z" fill="#0F766E"/>
+    </marker>
+    <style>
+      .sans { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", Arial, sans-serif; }
+      .serif { font-family: Georgia, "Times New Roman", serif; }
+      .mono { font-family: ui-monospace, SFMono-Regular, Consolas, Menlo, monospace; }
+      .t-title { font-size: 20px; font-weight: 700; fill: #18181B; }
+      .t-sub { font-size: 12.5px; fill: #6B6B73; }
+      .b-head { font-size: 13px; font-weight: 700; fill: #FFFFFF; }
+      .b-title { font-size: 12.5px; font-weight: 700; fill: #18181B; }
+      .b-text { font-size: 11.5px; fill: #3F3F46; }
+      .b-code { font-size: 11px; fill: #1B365D; }
+      .b-muted { font-size: 11px; fill: #6B6B73; }
+    </style>
+  </defs>
+
+  <rect width="1120" height="620" fill="#FFFFFF"/>
+
+  <!-- Header -->
+  <text x="28" y="36" class="serif t-title">VLM-Hallucination-Probe — Visual Token Compression &amp; 3D M-RoPE Engine</text>
+  <text x="28" y="57" class="sans t-sub">Qwen2.5-VL-3B-Instruct (36L · H_q=16 · H_kv=2 · d=128 · 36 KB/token KV) · Native SDPA · Compatible with transformers 4.49+ &amp; 5.x</text>
+  <line x1="28" y1="68" x2="1092" y2="68" stroke="#E6E3DD" stroke-width="1"/>
+
+  <!-- Top Row: Input Encoding & Sequence Segmentation -->
+  <rect x="28" y="84" width="236" height="86" rx="8" fill="#FAF9F6" stroke="#D6D2CA" stroke-width="1.2"/>
+  <text x="42" y="106" class="sans b-title">Dynamic-Res Vision Encoder</text>
+  <text x="42" y="125" class="mono b-code">448² (256) / 672² (576) / 1120²</text>
+  <text x="42" y="143" class="sans b-text">ViT + 2×2 Merger → [N_v, 2048]</text>
+  <text x="42" y="160" class="sans b-muted">1 visual token = 28×28 px</text>
+
+  <line x1="264" y1="127" x2="294" y2="127" stroke="#1B365D" stroke-width="1.8" marker-end="url(#arr-n)"/>
+
+  <rect x="300" y="84" width="792" height="86" rx="8" fill="#FAF9F6" stroke="#1B365D" stroke-width="1.2"/>
+  <text x="316" y="104" class="sans b-title">Sequence Segmentation &amp; Full 3D M-RoPE Precomputation (Before Pruning)</text>
+
+  <!-- Segmented token bar -->
+  <rect x="316" y="114" width="206" height="28" rx="4" fill="#E9EEF5" stroke="#1B365D"/>
+  <text x="419" y="132" text-anchor="middle" class="mono" font-size="10.5" fill="#1B365D">Prefix + &lt;|vision_start|&gt; (Lock)</text>
+
+  <rect x="526" y="114" width="320" height="28" rx="4" fill="#E6F2F0" stroke="#0F766E" stroke-width="1.4"/>
+  <text x="686" y="132" text-anchor="middle" class="mono" font-size="10.5" font-weight="700" fill="#0F766E">Visual Tokens (id == 151655, N_v → N_v')</text>
+
+  <rect x="850" y="114" width="226" height="28" rx="4" fill="#E9EEF5" stroke="#1B365D"/>
+  <text x="963" y="132" text-anchor="middle" class="mono" font-size="10.5" fill="#1B365D">&lt;|vision_end|&gt; + Prompt (Lock)</text>
+
+  <text x="316" y="160" class="mono b-muted">get_rope_index(...) → position_ids [3, 1, L]  &amp;  (cos, sin) [3, 1, L, 128]   |   Atomic slicing along dim = −2 preserves (T, H, W)</text>
+
+  <!-- Branch connectors -->
+  <path d="M686 170 L686 184 M198 184 L942 184 M198 184 L198 197 M580 184 L580 197 M942 184 L942 197" fill="none" stroke="#1B365D" stroke-width="1.5"/>
+  <polygon points="198,200 193,192 203,192" fill="#0F766E"/>
+  <polygon points="580,200 575,192 585,192" fill="#1B365D"/>
+  <polygon points="942,200 937,192 947,192" fill="#52525B"/>
+
+  <!-- Middle Row: 3 Prefill Compression Branches -->
+  <!-- Branch A: Layer-0 -->
+  <rect x="28" y="202" width="340" height="184" rx="8" fill="#FAF9F6" stroke="#0F766E" stroke-width="1.4"/>
+  <rect x="28" y="202" width="340" height="30" rx="8" fill="#0F766E"/>
+  <rect x="28" y="220" width="340" height="12" fill="#0F766E"/>
+  <text x="198" y="222" text-anchor="middle" class="sans b-head">Branch A · Layer-0 Compression</text>
+  <text x="42" y="253" class="mono b-code" fill="#0F766E">UniformStride · Random · Multi-Round ToMe</text>
+  <text x="42" y="273" class="sans b-text">• Progressive bipartite <tspan class="mono">merge_wavg</tspan> to r = 0.10</text>
+  <text x="42" y="292" class="sans b-text">• Re-sorted to original raster scan order</text>
+  <text x="42" y="311" class="sans b-text">• Sync-slice hidden, pos_ids &amp; (cos, sin) on dim=-2</text>
+  <rect x="42" y="328" width="312" height="44" rx="5" fill="#FFFFFF" stroke="#CBE3DF"/>
+  <text x="52" y="346" class="mono" font-size="10.8" fill="#0F766E">All 36 Decoder Layers run at L' (SDPA)</text>
+  <text x="52" y="363" class="sans b-muted">r ∈ {0.75, 0.50, 0.25, 0.10} · max KV reduction</text>
+
+  <!-- Branch B: Layer-K FastV -->
+  <rect x="390" y="202" width="380" height="184" rx="8" fill="#FAF9F6" stroke="#1B365D" stroke-width="1.4"/>
+  <rect x="390" y="202" width="380" height="30" rx="8" fill="#1B365D"/>
+  <rect x="390" y="220" width="380" height="12" fill="#1B365D"/>
+  <text x="580" y="222" text-anchor="middle" class="sans b-head">Branch B · Layer-K FastV (K = 2, 4, 8)</text>
+  <text x="404" y="253" class="sans b-text">• Layers 0..K−1: full length L (native SDPA, no eager)</text>
+  <text x="404" y="273" class="sans b-text">• Layer K−1: light <tspan class="mono">Q_post × K_allᵀ</tspan> (~2 MB)</text>
+  <text x="404" y="292" class="sans b-text">• Uses native <tspan class="mono">q_proj / k_proj</tspan> (keeps Qwen Q/K bias)</text>
+  <text x="404" y="311" class="sans b-text">• Top-N_v' sorted indices → sync-slice for Layers K..35</text>
+  <rect x="404" y="328" width="352" height="44" rx="5" fill="#FFFFFF" stroke="#CBD5E1"/>
+  <text x="414" y="346" class="mono" font-size="10.8" fill="#1B365D">Heterogeneous KV: L0..K-1 = L, LK..35 = L'</text>
+  <text x="414" y="363" class="sans b-muted">Supports last_token &amp; unbiased post_vision_mean scoring</text>
+
+  <!-- Branch C: Baseline -->
+  <rect x="792" y="202" width="300" height="184" rx="8" fill="#FAF9F6" stroke="#A1A1AA" stroke-width="1.3"/>
+  <rect x="792" y="202" width="300" height="30" rx="8" fill="#52525B"/>
+  <rect x="792" y="220" width="300" height="12" fill="#52525B"/>
+  <text x="942" y="222" text-anchor="middle" class="sans b-head">Branch C · Baseline (r = 1.0)</text>
+  <text x="806" y="254" class="sans b-text">• Unpruned 36 layers at full length L</text>
+  <text x="806" y="274" class="sans b-text">• Native SDPA reference</text>
+  <text x="806" y="294" class="sans b-text">• Anchor for Hallucination Tax Δ</text>
+  <rect x="806" y="328" width="272" height="44" rx="5" fill="#FFFFFF" stroke="#E6E3DD"/>
+  <text x="816" y="346" class="mono" font-size="10.8" fill="#3F3F46">Verified: r=1.0 == native forward</text>
+  <text x="816" y="363" class="sans b-muted">70 local CPU unit &amp; regression tests</text>
+
+  <!-- Converging connectors to Decode -->
+  <path d="M198 386 L198 402 M580 386 L580 402 M942 386 L942 402 M198 402 L942 402 M254 402 L254 415" fill="none" stroke="#1B365D" stroke-width="1.5"/>
+  <polygon points="254,418 249,410 259,410" fill="#1B365D"/>
+
+  <!-- Bottom Left: Explicit Decode Loop -->
+  <rect x="28" y="420" width="446" height="172" rx="8" fill="#FAF9F6" stroke="#9A3412" stroke-width="1.4"/>
+  <rect x="28" y="420" width="446" height="30" rx="8" fill="#9A3412"/>
+  <rect x="28" y="438" width="446" height="12" fill="#9A3412"/>
+  <text x="251" y="440" text-anchor="middle" class="sans b-head">Explicit Autoregressive Decode (Fixes HF rope_deltas Bug)</text>
+  <text x="42" y="472" class="sans b-text">• Locks prefill tail 3D coordinate before generation:</text>
+  <rect x="42" y="482" width="418" height="28" rx="4" fill="#FFFFFF" stroke="#F0C7B4"/>
+  <text x="52" y="500" class="mono" font-size="11" fill="#9A3412">decode_pos_ids(s) = last_prompt_pos_id + s   [3, 1, 1]</text>
+  <text x="42" y="532" class="sans b-text">• Per-layer <tspan class="mono">cache_position = [kv_len_l]</tspan> aligns</text>
+  <text x="42" y="550" class="sans b-text">  heterogeneous FastV KV lengths (L vs L') safely</text>
+  <text x="42" y="574" class="sans b-muted">Greedy decode · Raw predictions flushed per-sample to JSONL</text>
+
+  <!-- Arrow Decode -> Evaluation -->
+  <line x1="474" y1="506" x2="500" y2="506" stroke="#0F766E" stroke-width="1.8" marker-end="url(#arr-t)"/>
+
+  <!-- Bottom Right: Dual Benchmark & System Profiler -->
+  <rect x="506" y="420" width="586" height="172" rx="8" fill="#FAF9F6" stroke="#0F766E" stroke-width="1.4"/>
+  <rect x="506" y="420" width="586" height="30" rx="8" fill="#0F766E"/>
+  <rect x="506" y="438" width="586" height="12" fill="#0F766E"/>
+  <text x="799" y="440" text-anchor="middle" class="sans b-head">Dual-Dimension Evaluation &amp; System Profiler (13 Core + 5 Sensitivity)</text>
+
+  <!-- 3 sub-cards -->
+  <rect x="518" y="462" width="178" height="118" rx="6" fill="#FFFFFF" stroke="#E6E3DD"/>
+  <text x="528" y="481" class="sans b-title" fill="#1B365D">POPE (MSCOCO)</text>
+  <text x="528" y="499" class="sans b-text">• Random / Popular / Adv</text>
+  <text x="528" y="517" class="sans b-text">• Acc / P / R / <tspan font-weight="700">F1</tspan></text>
+  <text x="528" y="535" class="sans b-text">• <tspan font-weight="700">Yes-Ratio</tspan> bias drift</text>
+  <text x="528" y="553" class="sans b-text">• Strict parser (tracks</text>
+  <text x="528" y="569" class="mono b-muted">  unparseable_rate)</text>
+
+  <rect x="708" y="462" width="186" height="118" rx="6" fill="#FFFFFF" stroke="#CBE3DF"/>
+  <text x="718" y="481" class="sans b-title" fill="#0F766E">FineGrain-Probe (672²)</text>
+  <text x="718" y="499" class="sans b-text">• Small-Object Counting</text>
+  <text x="718" y="517" class="sans b-text">• Micro-OCR (~2% area)</text>
+  <text x="718" y="535" class="sans b-text">• Spatial Quadrant</text>
+  <text x="718" y="553" class="sans b-text">• Paired Counterfactual</text>
+  <text x="718" y="569" class="mono b-muted">  occlusion (CF-Acc)</text>
+
+  <rect x="906" y="462" width="174" height="118" rx="6" fill="#FFFFFF" stroke="#E6E3DD"/>
+  <text x="916" y="481" class="sans b-title">System Profiler</text>
+  <text x="916" y="499" class="sans b-text">• CUDA Event timing</text>
+  <text x="916" y="517" class="sans b-text">• ViT / TTFT / TPOT</text>
+  <text x="916" y="535" class="sans b-text">• Peak CUDA VRAM</text>
+  <text x="916" y="553" class="sans b-text">• Exact KV Bytes saved</text>
+  <text x="916" y="569" class="mono b-muted">  36 KB / visual tok</text>
+</svg>

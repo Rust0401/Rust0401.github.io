@@ -1,0 +1,224 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 620" role="img" aria-label="MiniKV-Engine Architecture Diagram">
+  <defs>
+    <marker id="arr-navy" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M1 1.5 L8.5 5 L1 8.5 z" fill="#1B365D"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M1 1.5 L8.5 5 L1 8.5 z" fill="#0F766E"/>
+    </marker>
+    <marker id="arr-warn" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M1 1.5 L8.5 5 L1 8.5 z" fill="#9A3412"/>
+    </marker>
+    <style>
+      .sans { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", Arial, sans-serif; }
+      .serif { font-family: Georgia, "Times New Roman", serif; }
+      .mono { font-family: ui-monospace, SFMono-Regular, Consolas, Menlo, monospace; }
+      .t-title { font-size: 20px; font-weight: 700; fill: #18181B; }
+      .t-sub { font-size: 12.5px; fill: #6B6B73; }
+      .b-head { font-size: 13px; font-weight: 700; fill: #FFFFFF; }
+      .b-title { font-size: 12.5px; font-weight: 700; fill: #18181B; }
+      .b-text { font-size: 11.5px; fill: #3F3F46; }
+      .b-code { font-size: 11px; fill: #1B365D; }
+      .b-muted { font-size: 11px; fill: #6B6B73; }
+    </style>
+  </defs>
+
+  <rect width="1120" height="620" fill="#FFFFFF"/>
+
+  <!-- Header -->
+  <text x="28" y="36" class="serif t-title">MiniKV-Engine — Paged KV Cache &amp; Continuous Batching Architecture</text>
+  <text x="28" y="57" class="sans t-sub">Single-iteration LLMEngine.step() lifecycle: Scheduler → PagedBlockManager ⇄ PrefixCache → Unified ModelRunner (Roofline Sim / Real PyTorch Qwen2.5)</text>
+  <line x1="28" y1="68" x2="1092" y2="68" stroke="#E6E3DD" stroke-width="1"/>
+
+  <!-- Stage 0: Workload Stream -->
+  <rect x="28" y="96" width="174" height="214" rx="8" fill="#FAF9F6" stroke="#D6D2CA" stroke-width="1.2"/>
+  <rect x="28" y="96" width="174" height="30" rx="8" fill="#52525B"/>
+  <rect x="28" y="116" width="174" height="10" fill="#52525B"/>
+  <text x="115" y="116" text-anchor="middle" class="sans b-head">Workload Stream</text>
+  <text x="40" y="148" class="sans b-title">Synthetic / Trace Input</text>
+  <text x="40" y="168" class="sans b-text">• Poisson arrivals (λ)</text>
+  <text x="40" y="186" class="sans b-text">• Heavy-tail output len</text>
+  <text x="40" y="204" class="sans b-text">• Shared System Prompts</text>
+  <text x="40" y="222" class="sans b-text">• Multi-turn / RAG prefix</text>
+  <rect x="40" y="242" width="150" height="54" rx="5" fill="#FFFFFF" stroke="#E6E3DD"/>
+  <text x="49" y="261" class="mono b-code">Sequence State</text>
+  <text x="49" y="278" class="mono b-muted">TTFT / TPOT / E2E</text>
+  <text x="49" y="291" class="mono b-muted">exact step timestamps</text>
+
+  <!-- Arrow 0 -> 1 -->
+  <line x1="202" y1="203" x2="229" y2="203" stroke="#1B365D" stroke-width="1.8" marker-end="url(#arr-navy)"/>
+
+  <!-- Stage 1: Scheduler -->
+  <rect x="234" y="88" width="242" height="230" rx="8" fill="#FAF9F6" stroke="#1B365D" stroke-width="1.4"/>
+  <rect x="234" y="88" width="242" height="32" rx="8" fill="#1B365D"/>
+  <rect x="234" y="108" width="242" height="12" fill="#1B365D"/>
+  <text x="355" y="109" text-anchor="middle" class="sans b-head">1. Dual-Mode Scheduler</text>
+  <text x="248" y="140" class="mono b-code">StaticBatch  vs  ContinuousBatch</text>
+  <text x="248" y="158" class="sans b-text">• Iteration-level slot reuse (no HOL)</text>
+  <text x="248" y="176" class="sans b-text">• Budget: max_num_batched_tokens</text>
+  <!-- 4-state pills -->
+  <rect x="248" y="188" width="52" height="22" rx="4" fill="#E9EEF5" stroke="#1B365D" stroke-opacity=".35"/>
+  <text x="274" y="203" text-anchor="middle" class="mono" font-size="9.5" fill="#1B365D">WAITING</text>
+  <rect x="305" y="188" width="52" height="22" rx="4" fill="#E6F2F0" stroke="#0F766E" stroke-opacity=".45"/>
+  <text x="331" y="203" text-anchor="middle" class="mono" font-size="9.5" fill="#0F766E">RUNNING</text>
+  <rect x="362" y="188" width="52" height="22" rx="4" fill="#FBEFE8" stroke="#9A3412" stroke-opacity=".45"/>
+  <text x="388" y="203" text-anchor="middle" class="mono" font-size="9.5" fill="#9A3412">SWAPPED</text>
+  <rect x="419" y="188" width="46" height="22" rx="4" fill="#F4F2EE" stroke="#A1A1AA"/>
+  <text x="442" y="203" text-anchor="middle" class="mono" font-size="9.5" fill="#52525B">DONE</text>
+
+  <rect x="248" y="222" width="214" height="84" rx="6" fill="#FFFFFF" stroke="#E6E3DD"/>
+  <text x="258" y="241" class="sans b-title" fill="#9A3412">Overload Preemption (LIFO)</text>
+  <text x="258" y="259" class="sans b-text">• <tspan font-weight="700">Recompute</tspan>: free blocks, re-queue</text>
+  <text x="258" y="277" class="sans b-text">• <tspan font-weight="700">CPU Swap</tspan>: page out/in HBM ⇄ RAM</text>
+  <text x="258" y="295" class="sans b-muted">Prevents thrashing under OOM pressure</text>
+
+  <!-- Arrow 1 -> 2 -->
+  <line x1="476" y1="203" x2="503" y2="203" stroke="#0F766E" stroke-width="1.8" marker-end="url(#arr-teal)"/>
+
+  <!-- Stage 2: KV Manager & Prefix Cache -->
+  <rect x="508" y="88" width="290" height="230" rx="8" fill="#FAF9F6" stroke="#0F766E" stroke-width="1.4"/>
+  <rect x="508" y="88" width="290" height="32" rx="8" fill="#0F766E"/>
+  <rect x="508" y="108" width="290" height="12" fill="#0F766E"/>
+  <text x="653" y="109" text-anchor="middle" class="sans b-head">2. Paged KV &amp; Prefix Cache</text>
+
+  <rect x="520" y="130" width="266" height="84" rx="6" fill="#FFFFFF" stroke="#CBE3DF"/>
+  <text x="530" y="149" class="mono b-code" fill="#0F766E">PagedBlockManager (vs ContiguousKV)</text>
+  <text x="530" y="167" class="sans b-text">• BlockTable: pos → (pos // B, pos % B)</text>
+  <text x="530" y="185" class="sans b-text">• Pool: [L, N_blocks, 2, H_kv, B, D]</text>
+  <text x="530" y="203" class="sans b-text">• ref_count sharing + shared-tail <tspan font-weight="700">COW</tspan></text>
+
+  <rect x="520" y="224" width="266" height="82" rx="6" fill="#FFFFFF" stroke="#E6E3DD"/>
+  <text x="530" y="243" class="mono b-code">PrefixCache (nano-vllm / vLLM APC)</text>
+  <text x="530" y="261" class="sans b-text">• Chained 64-bit blake2b block hash</text>
+  <text x="530" y="279" class="sans b-text">• Exact <tspan class="mono">token_ids</tspan> collision re-check</text>
+  <text x="530" y="297" class="sans b-text">• Evict ref==0 only: <tspan font-weight="700">FIFO / LRU / LFU</tspan></text>
+
+  <!-- Arrow 2 -> 3 -->
+  <line x1="798" y1="203" x2="825" y2="203" stroke="#1B365D" stroke-width="1.8" marker-end="url(#arr-navy)"/>
+
+  <!-- Stage 3: Unified ModelRunner -->
+  <rect x="830" y="88" width="262" height="230" rx="8" fill="#FAF9F6" stroke="#1B365D" stroke-width="1.4"/>
+  <rect x="830" y="88" width="262" height="32" rx="8" fill="#1B365D"/>
+  <rect x="830" y="108" width="262" height="12" fill="#1B365D"/>
+  <text x="961" y="109" text-anchor="middle" class="sans b-head">3. Unified ModelRunner</text>
+
+  <rect x="842" y="130" width="238" height="78" rx="6" fill="#FFFFFF" stroke="#E6E3DD"/>
+  <text x="852" y="149" class="mono b-code">MockModelRunner (Local CPU)</text>
+  <text x="852" y="167" class="sans b-text">• L4 / A100 Roofline latency model</text>
+  <text x="852" y="185" class="sans b-text">• Models gather overhead vs B</text>
+  <text x="852" y="201" class="sans b-muted">Full Exp 1–4 ablations in &lt; 30s</text>
+
+  <rect x="842" y="218" width="238" height="88" rx="6" fill="#E6F2F0" stroke="#0F766E" stroke-opacity=".4"/>
+  <text x="852" y="237" class="mono" font-size="11" font-weight="700" fill="#0F766E">TorchQwen2Runner (Real PyTorch)</text>
+  <text x="852" y="255" class="sans b-text">• Pure PyTorch Qwen2.5 (GQA+RoPE)</text>
+  <text x="852" y="273" class="sans b-text">• Local Tiny-Qwen2 Δlogits &lt; 1e-4</text>
+  <text x="852" y="291" class="sans b-text">• Colab L4 NVMe real safetensors</text>
+
+  <!-- Feedback arrow from Runner back to Scheduler/PrefixCache -->
+  <path d="M961 318 L961 334 L355 334 L355 322" fill="none" stroke="#6B6B73" stroke-width="1.3" stroke-dasharray="4 3" marker-end="url(#arr-navy)"/>
+  <text x="658" y="330" text-anchor="middle" class="sans b-muted" fill="#52525B">Post-step: append sampled token, record TTFT/TPOT, move finished full blocks → PrefixCache (ref=0)</text>
+
+  <!-- Bottom Left: Paged Block Table & COW visual -->
+  <rect x="28" y="352" width="564" height="240" rx="8" fill="#FAF9F6" stroke="#D6D2CA" stroke-width="1.2"/>
+  <text x="44" y="376" class="sans b-title">Logical BlockTable → Physical Frame Pool (Prefix Sharing &amp; COW)</text>
+
+  <!-- Seq A -->
+  <text x="44" y="410" class="mono b-code">Seq A</text>
+  <rect x="96" y="393" width="60" height="26" rx="4" fill="#E6F2F0" stroke="#0F766E"/>
+  <text x="126" y="410" text-anchor="middle" class="mono" font-size="11" fill="#0F766E">L0 → P0</text>
+  <rect x="162" y="393" width="60" height="26" rx="4" fill="#E6F2F0" stroke="#0F766E"/>
+  <text x="192" y="410" text-anchor="middle" class="mono" font-size="11" fill="#0F766E">L1 → P1</text>
+  <rect x="228" y="393" width="60" height="26" rx="4" fill="#E9EEF5" stroke="#1B365D"/>
+  <text x="258" y="410" text-anchor="middle" class="mono" font-size="11" fill="#1B365D">L2 → P4</text>
+
+  <!-- Seq B -->
+  <text x="44" y="454" class="mono b-code">Seq B</text>
+  <rect x="96" y="437" width="60" height="26" rx="4" fill="#E6F2F0" stroke="#0F766E"/>
+  <text x="126" y="454" text-anchor="middle" class="mono" font-size="11" fill="#0F766E">L0 → P0</text>
+  <rect x="162" y="437" width="60" height="26" rx="4" fill="#E6F2F0" stroke="#0F766E"/>
+  <text x="192" y="454" text-anchor="middle" class="mono" font-size="11" fill="#0F766E">L1 → P1</text>
+  <rect x="228" y="437" width="60" height="26" rx="4" fill="#FBEFE8" stroke="#9A3412"/>
+  <text x="258" y="454" text-anchor="middle" class="mono" font-size="11" fill="#9A3412">L2 → P7*</text>
+
+  <text x="150" y="483" text-anchor="middle" class="sans" font-size="10.2" fill="#0F766E">Shared System Prompt (ref=2)</text>
+  <text x="266" y="483" text-anchor="middle" class="sans" font-size="10.2" fill="#9A3412">*COW copy</text>
+
+  <!-- Physical HBM Pool -->
+  <line x1="306" y1="388" x2="306" y2="532" stroke="#E6E3DD" stroke-dasharray="3 3"/>
+  <text x="322" y="402" class="sans b-title" font-size="11.5">Physical HBM Frames (KVBlockPool)</text>
+
+  <!-- Row 1 of frames -->
+  <rect x="322" y="414" width="58" height="44" rx="5" fill="#E6F2F0" stroke="#0F766E" stroke-width="1.3"/>
+  <text x="351" y="433" text-anchor="middle" class="mono" font-size="11" font-weight="700" fill="#0F766E">P0</text>
+  <text x="351" y="449" text-anchor="middle" class="mono" font-size="9.5" fill="#0F766E">ref=2</text>
+
+  <rect x="388" y="414" width="58" height="44" rx="5" fill="#E6F2F0" stroke="#0F766E" stroke-width="1.3"/>
+  <text x="417" y="433" text-anchor="middle" class="mono" font-size="11" font-weight="700" fill="#0F766E">P1</text>
+  <text x="417" y="449" text-anchor="middle" class="mono" font-size="9.5" fill="#0F766E">ref=2</text>
+
+  <rect x="454" y="414" width="58" height="44" rx="5" fill="#FBEFE8" stroke="#9A3412" stroke-dasharray="3 2"/>
+  <text x="483" y="433" text-anchor="middle" class="mono" font-size="11" font-weight="700" fill="#9A3412">P2</text>
+  <text x="483" y="449" text-anchor="middle" class="mono" font-size="9.5" fill="#9A3412">cache 0</text>
+
+  <rect x="520" y="414" width="58" height="44" rx="5" fill="#FFFFFF" stroke="#D6D2CA"/>
+  <text x="549" y="433" text-anchor="middle" class="mono" font-size="11" fill="#71717A">P3</text>
+  <text x="549" y="449" text-anchor="middle" class="mono" font-size="9.5" fill="#71717A">free</text>
+
+  <!-- Row 2 of frames -->
+  <rect x="322" y="468" width="58" height="44" rx="5" fill="#E9EEF5" stroke="#1B365D"/>
+  <text x="351" y="487" text-anchor="middle" class="mono" font-size="11" font-weight="700" fill="#1B365D">P4</text>
+  <text x="351" y="503" text-anchor="middle" class="mono" font-size="9.5" fill="#1B365D">ref=1</text>
+
+  <rect x="388" y="468" width="58" height="44" rx="5" fill="#FFFFFF" stroke="#D6D2CA"/>
+  <text x="417" y="487" text-anchor="middle" class="mono" font-size="11" fill="#71717A">P5</text>
+  <text x="417" y="503" text-anchor="middle" class="mono" font-size="9.5" fill="#71717A">free</text>
+
+  <rect x="454" y="468" width="58" height="44" rx="5" fill="#FFFFFF" stroke="#D6D2CA"/>
+  <text x="483" y="487" text-anchor="middle" class="mono" font-size="11" fill="#71717A">P6</text>
+  <text x="483" y="503" text-anchor="middle" class="mono" font-size="9.5" fill="#71717A">free</text>
+
+  <rect x="520" y="468" width="58" height="44" rx="5" fill="#E9EEF5" stroke="#9A3412"/>
+  <text x="549" y="487" text-anchor="middle" class="mono" font-size="11" font-weight="700" fill="#9A3412">P7</text>
+  <text x="549" y="503" text-anchor="middle" class="mono" font-size="9.5" fill="#9A3412">COW 1</text>
+
+  <!-- Invariant bar -->
+  <rect x="44" y="544" width="534" height="34" rx="5" fill="#FFFFFF" stroke="#0F766E" stroke-opacity=".45"/>
+  <text x="311" y="565" text-anchor="middle" class="mono" font-size="11" fill="#0F766E">Audited Invariant:  active_unique + cached_zero_ref + free_blocks == total_blocks</text>
+
+  <!-- Bottom Right: 408 OS Mapping Table -->
+  <rect x="612" y="352" width="480" height="240" rx="8" fill="#FAF9F6" stroke="#D6D2CA" stroke-width="1.2"/>
+  <text x="628" y="376" class="sans b-title">408 Operating Systems Primitives → LLM Serving</text>
+
+  <!-- Table header -->
+  <rect x="628" y="388" width="448" height="26" rx="4" fill="#E9EEF5"/>
+  <text x="638" y="405" class="sans" font-size="11" font-weight="700" fill="#1B365D">408 OS Primitive</text>
+  <text x="782" y="405" class="sans" font-size="11" font-weight="700" fill="#1B365D">MiniKV Module</text>
+  <text x="920" y="405" class="sans" font-size="11" font-weight="700" fill="#1B365D">System Effect</text>
+
+  <!-- Rows -->
+  <g class="sans" font-size="11.5" fill="#3F3F46">
+    <text x="638" y="434">Physical Page Frames</text>
+    <text x="782" y="434" class="mono" font-size="10.8" fill="#1B365D">KVBlockPool</text>
+    <text x="920" y="434">Zero runtime malloc</text>
+    <line x1="628" y1="444" x2="1076" y2="444" stroke="#E6E3DD"/>
+
+    <text x="638" y="466">Process Page Table</text>
+    <text x="782" y="466" class="mono" font-size="10.8" fill="#1B365D">BlockTable</text>
+    <text x="920" y="466">0% external frag.</text>
+    <line x1="628" y1="476" x2="1076" y2="476" stroke="#E6E3DD"/>
+
+    <text x="638" y="498">Page Sharing + COW</text>
+    <text x="782" y="498" class="mono" font-size="10.8" fill="#0F766E">PrefixCache</text>
+    <text x="920" y="498">Shared prompt reuse</text>
+    <line x1="628" y1="508" x2="1076" y2="508" stroke="#E6E3DD"/>
+
+    <text x="638" y="530">Page Replacement</text>
+    <text x="782" y="530" class="mono" font-size="10.8" fill="#0F766E">FIFO / LRU / LFU</text>
+    <text x="920" y="530">Evict ref==0 only</text>
+    <line x1="628" y1="540" x2="1076" y2="540" stroke="#E6E3DD"/>
+
+    <text x="638" y="562">Swapping &amp; Thrashing</text>
+    <text x="782" y="562" class="mono" font-size="10.8" fill="#9A3412">Recompute / Swap</text>
+    <text x="920" y="562">LIFO overload guard</text>
+  </g>
+</svg>
