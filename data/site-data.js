@@ -1,96 +1,183 @@
 /* =============================================================================
  *  site-data.js — THE ONLY FILE YOU NEED TO EDIT
  *  -----------------------------------------------------------------------------
- *  所有文案 / 数字 / 图表路径都在这里。视图层（js/*.js）不包含任何内容硬编码。
+ *  所有文案 / 经历 / 动态 / 项目数据与图表路径都在这里。
  *  双语字段写法：{ en: "English", zh: "中文" }；纯字符串则中英文共用。
- *  行内富文本：**加粗**、`等宽代码`。
- *  ⚠️ 快速替换个人信息：只改下面 PROFILE 区块（姓名 / 学校 / 邮箱 / 头像 / CV）。
+ *  行内富文本：**加粗**、*斜体*、`等宽代码`、[文字](#锚点或链接)。
+ *  ⚠️ 快速替换个人信息：修改下面的 profile、education 与（可选）honors 区块即可。
  * ========================================================================== */
 
 export default {
   /* ───────────────────────────── META ───────────────────────────── */
   meta: {
-    lastUpdated: "2026-12-26",
+    lastUpdated: "2026-12-28",
     siteUrl: "https://rust0401.github.io",
-    defaultLang: "auto", // "auto" | "zh" | "en"  (auto = 跟随浏览器语言)
-    title: { en: "Your Name · CS Research Homepage", zh: "你的姓名 · 计算机科研主页" },
+    defaultLang: "auto", // "auto" | "zh" | "en"
+    title: { en: "Your Name", zh: "你的姓名" },
     description: {
-      en: "Undergraduate CS researcher: LLM post-training (RLVR), AI infra (paged KV cache), efficient multimodal inference.",
-      zh: "计算机本科生科研主页：大模型后训练（RLVR）、AI Infra（页式 KV Cache）、多模态高效推理。",
+      en: "Undergraduate student in Computer Science focusing on LLM post-training, inference systems, and multimodal efficiency.",
+      zh: "计算机科学与技术本科生，研究兴趣包括大模型后训练、推理系统与多模态高效推理。",
     },
   },
 
   /* ──────────────────────── PROFILE（10 秒替换区）─────────────────────── */
   profile: {
     name: { en: "Your Name", zh: "你的姓名" },
-    // 另一种语言的名字，显示在主名字旁（可留空 ""）
-    altName: { en: "你的姓名", zh: "Your Name" },
-    avatar: "assets/img/avatar-placeholder.svg", // 换成 assets/img/avatar.jpg（建议 400×400 正方形）
+    avatar: "assets/img/avatar-placeholder.svg", // 换成 assets/img/avatar.jpg（建议正方形头像）
     position: {
-      en: "B.Eng. Candidate (Junior Year), Computer Science and Technology",
+      en: "Undergraduate Student (Junior)",
       zh: "计算机科学与技术 · 本科三年级",
     },
     affiliation: { en: "[Your University]", zh: "[你的学校]" },
     email: "yourname@example.com",
+    // 显示用防爬虫写法；留空则直接显示 email
+    emailDisplay: "yourname(at)example.com",
     github: "https://github.com/Rust0401",
-    cv: "", // 例如 "assets/cv/CV.pdf"；留空则显示 “CV on request”
-    bio: {
-      en: "I am a junior undergraduate in Computer Science and Technology at [Your University], preparing for graduate study in CS. I build small, **rigorously controlled** research-engineering systems on a single GPU to study how LLMs are post-trained, served, and compressed — caring about **measurable trade-offs** rather than single leaderboard numbers. Current questions: when does RL with verifiable rewards (RLVR) improve reasoning *without* paying an alignment tax; how OS-style paging and scheduling shape LLM serving efficiency; and how much visual hallucination is the price of faster multimodal inference.",
-      zh: "我是 [你的学校] 计算机科学与技术专业大三本科生，正在备考计算机方向研究生。我习惯在单张 GPU 上搭建**严格控制变量**的小型科研工程系统，研究大模型如何被后训练、如何被高效部署、以及如何被压缩加速——更关心**可量化的权衡**，而非单一榜单分数。当前关注：基于可验证奖励的强化学习（RLVR）何时能在不付出对齐税的前提下提升推理；操作系统式的分页与调度如何决定 LLM 推理服务效率；以及多模态推理加速要以多少视觉幻觉为代价。",
-    },
-    seeking: {
-      en: "Open to research discussions and graduate supervision opportunities.",
-      zh: "欢迎老师与同学交流科研问题，期待加入课题组开展研究生阶段科研。",
-    },
-    interests: [
-      { label: { en: "LLM Post-Training & Alignment Tax", zh: "大模型后训练与对齐税" }, keys: "RLVR · SFT / DPO / GRPO", tone: "navy" },
-      { label: { en: "AI Infra & Paged KV Cache", zh: "AI Infra 与页式 KV Cache" }, keys: "PagedAttention · Continuous Batching", tone: "teal" },
-      { label: { en: "Multimodal Efficiency & Hallucination", zh: "多模态高效推理与视觉幻觉" }, keys: "FastV · ToMe · POPE", tone: "slate" },
+    scholar: "", // 可选：Google Scholar 链接
+    cv: "", // 例如 "assets/cv/CV.pdf"；留空则图标显示可索取提示
+    // About Me 正文（支持多段数组，口吻平实自然）
+    bio: [
+      {
+        en: "I am a junior undergraduate majoring in Computer Science and Technology at [Your University], currently preparing for graduate study. My interests lie in LLM post-training, inference systems, and multimodal efficiency.",
+        zh: "我是 [你的学校] 计算机科学与技术专业大三本科生，目前正在准备计算机方向研究生复试。我的研究兴趣主要集中在大模型后训练、推理系统优化以及多模态高效推理。",
+      },
+      {
+        en: "Recently, I built three single-GPU experimental testbeds and completed full NVIDIA L4 ablations on each: comparing SFT, DPO, and GRPO on math reasoning and alignment tax ([PostTrain-Lab](#p-posttrain-lab)), implementing paged KV-cache memory management and continuous batching with Sim-to-Real Qwen2.5-3B validation ([MiniKV-Engine](#p-minikv-engine)), and probing how visual-token compression trades TTFT/KV savings against coarse vs. fine-grained hallucinations on Qwen2.5-VL-3B ([VLM-Hallucination-Probe](#p-vlm-hallucination-probe)).",
+        zh: "近期我在单卡 NVIDIA L4 环境下完成了三套独立实验台的工程构建与真机消融闭环：在统一预算下对比 SFT、DPO 与 GRPO 的推理表现与对齐税（[PostTrain-Lab](#p-posttrain-lab)），将操作系统分页、前缀缓存与抢占调度落地到页式 KV Cache 推理引擎并完成 Qwen2.5-3B Sim-to-Real 压测（[MiniKV-Engine](#p-minikv-engine)），以及剖析 Qwen2.5-VL 视觉 Token 压缩对粗/细粒度视觉幻觉与系统加速比的影响（[VLM-Hallucination-Probe](#p-vlm-hallucination-probe)）。",
+      },
+      {
+        en: "I am looking for graduate research opportunities and always glad to discuss related topics via email.",
+        zh: "期待在研究生阶段加入课题组继续做相关研究，欢迎随时通过邮件交流。",
+      },
     ],
   },
 
-  /* ─────────────── HERO「核心结果速览」（全部来自真机实测）─────────────── */
-  highlights: [
-    { value: "+28.0%", label: { en: "GSM8K gain with only **32** RL prompts (GRPO · Qwen2.5-1.5B · T4)", zh: "GRPO 仅用 **32** 道训练题的 GSM8K 提分（1.5B · T4）" } },
-    { value: "0.0%", label: { en: "Alignment tax of GRPO on **both** 1.5B and 3B", zh: "GRPO 在 1.5B 与 3B 上的对齐税**均为零**" } },
-    { value: "2.28 GB", label: { en: "Peak VRAM of the 3B GRPO run (4-bit QLoRA · L4)", zh: "3B GRPO 训练峰值显存（4-bit QLoRA · L4）" } },
-    { value: "500", label: { en: "Held-out eval items per 3B run (GSM8K 250 · ARC 150 · Format 100)", zh: "3B 每组评测题量（GSM8K 250 · ARC 150 · Format 100）" } },
+  /* ─────────────────────────── EDUCATION ─────────────────────────── */
+  education: [
+    {
+      school: { en: "[Your University]", zh: "[你的学校]" },
+      // 可选：把学校校徽图片放进 assets/img/ 并填路径；留空则显示极简默认图标
+      logo: "",
+      dept: {
+        en: "School of Computer Science and Technology",
+        zh: "计算机科学与技术学院",
+      },
+      degree: {
+        en: "B.Eng. in Computer Science",
+        zh: "工学学士（在读）· 计算机科学与技术",
+      },
+      date: {
+        en: "Sep. 2023 – present",
+        zh: "2023.09 – 至今",
+      },
+    },
+  ],
+
+  /* ──────────────────── SKILLS & FOUNDATIONS ──────────────────── */
+  // 放在 Education 同卡片右栏；简洁条目，不堆砌徽章墙
+  skills: [
+    {
+      label: { en: "Post-Training", zh: "大模型后训练" },
+      detail: "PyTorch, Transformers 5.x, TRL (SFT / DPO / GRPO), PEFT / QLoRA",
+    },
+    {
+      label: { en: "Inference Systems", zh: "推理系统" },
+      detail: "Paged KV Cache, Continuous Batching, Prefix Caching, CUDA Profiling",
+    },
+    {
+      label: { en: "Multimodal", zh: "多模态推理" },
+      detail: "Qwen2.5-VL, 3D M-RoPE, FastV, ToMe, POPE & Counterfactual Probes",
+    },
+    {
+      label: { en: "408 Foundations", zh: "408 专业基础" },
+      detail: {
+        en: "Data Structures, Computer Organization, Operating Systems, Networks",
+        zh: "数据结构、计算机组成原理、操作系统、计算机网络",
+      },
+    },
+    {
+      label: { en: "Engineering", zh: "工程工具" },
+      detail: "Python, pytest (163 tests across 3 repos), Linux, Git, Colab T4 / L4",
+    },
+  ],
+
+  /* ──────────────────── HONORS & AWARDS（可选）──────────────────── */
+  // 有真实奖项/奖学金时取消注释并填写，页面会自动在 Education 下方或右栏显示
+  honors: [
+    // { title: { en: "National Encouragement Scholarship", zh: "国家励志奖学金" }, date: "2025" },
+    // { title: { en: "First Prize, Blue Bridge Cup (C/C++)", zh: "蓝桥杯省一等奖" }, date: "2024" },
+  ],
+
+  /* ───────────────────────────── NEWS ───────────────────────────── */
+  news: [
+    {
+      year: "2026",
+      date: { en: "Dec", zh: "12月" },
+      text: {
+        en: "Finished full Colab L4 benchmark (18 configs × 650 samples = 11,700 Qwen2.5-VL-3B inferences) and 81 regression tests for [VLM-Hallucination-Probe](#p-vlm-hallucination-probe); `fastv_k4_r0.25` reached 86.87% POPE F1 at 60.6% KV savings.",
+        zh: "完成 [VLM-Hallucination-Probe](#p-vlm-hallucination-probe) 在 Colab L4 上的全量 18 组真机消融（11,700 次 Qwen2.5-VL-3B 推理）与 81 项回归测试，`fastv_k4_r0.25` 在节省 60.6% KV 下取得 86.87% POPE F1。",
+      },
+      badge: { text: { en: "L4 Done", zh: "真机完工" }, tone: "success" },
+    },
+    {
+      year: "2026",
+      date: { en: "Dec", zh: "12月" },
+      text: {
+        en: "Completed Sim-to-Real L4 validation on real Qwen2.5-3B BF16 weights and 27 L1/L2 tests for [MiniKV-Engine](#p-minikv-engine): continuous batching raised throughput 1.93× (P50 TTFT −41.8×) and paged KV eliminated 38.8% external fragmentation.",
+        zh: "完成 [MiniKV-Engine](#p-minikv-engine) 在 Colab L4 上的 Qwen2.5-3B BF16 真机 Sim-to-Real 压测与 27 项 L1/L2 测试：连续批处理吞吐提升 1.93×（P50 TTFT 降 41.8×），页式 KV 消除 38.8% 外部碎片。",
+      },
+      badge: { text: { en: "L4 Done", zh: "真机完工" }, tone: "success" },
+    },
+    {
+      year: "2026",
+      date: { en: "Dec", zh: "12月" },
+      text: {
+        en: "Completed all 8 Qwen2.5-3B runs (Exp 1–3) on Colab L4 and 55 regression tests for [PostTrain-Lab](#p-posttrain-lab); GRPO-160 (2.28 GB VRAM) achieved 75.2% GSM8K at 0.0% alignment tax, outperforming 7,473-sample SFT (67.6%, +3.8% tax).",
+        zh: "完成 [PostTrain-Lab](#p-posttrain-lab) 在 Colab L4 上的全部 8 组 3B 消融（Exp 1–3）与 55 项回归测试，160 题 GRPO（2.28 GB 显存）以 75.2% GSM8K 与 0.0% 对齐税稳健优于 7,473 题全量 SFT（67.6%，+3.8% 税）。",
+      },
+      badge: { text: { en: "L4 Done", zh: "真机完工" }, tone: "success" },
+    },
   ],
 
   /* ───────────────────────── UI LABELS ───────────────────────── */
   ui: {
     nav: {
-      about: { en: "About", zh: "简介" },
-      methodology: { en: "Methodology", zh: "方法论" },
+      home: { en: "Home", zh: "主页" },
+      news: { en: "News", zh: "动态" },
       projects: { en: "Projects", zh: "项目" },
-      stack: { en: "Stack", zh: "技术栈" },
-      contact: { en: "Contact", zh: "联系" },
     },
     sections: {
-      methodology: { en: "Research Philosophy", zh: "科研方法论" },
-      methodologySub: { en: "Four habits I hold every experiment to.", zh: "我对每个实验坚持的四条工程纪律。" },
-      projects: { en: "Selected Research Engineering Projects", zh: "代表性科研工程项目" },
-      projectsSub: {
-        en: "Each project is a controlled testbed: same budget, one variable at a time, deterministic scoring. Simulated numbers are always labelled as such.",
-        zh: "每个项目都是一台受控实验台：同等预算、单变量消融、确定性判分。凡仿真数据均明确标注。",
+      about: { en: "About Me", zh: "关于我" },
+      education: { en: "Education", zh: "教育背景" },
+      skills: { en: "Skills & Foundations", zh: "技术背景" },
+      honors: { en: "Honors & Awards", zh: "荣誉奖项" },
+      news: { en: "News", zh: "近期动态" },
+      projects: { en: "Selected Projects", zh: "代表项目" },
+      projectsHint: {
+        en: "Click [Details & Tables] on any project to inspect figures and ablations",
+        zh: "点击项目下方 [实验细节与表格] 可展开完整消融数据与图表",
       },
-      stack: { en: "Technical Stack & Core Foundations", zh: "技术栈与核心基础" },
     },
-    glance: { en: "At a glance", zh: "核心结果速览" },
-    interests: { en: "Research Interests", zh: "研究兴趣" },
-    figures: { en: "Figures", zh: "图表" },
-    enlarge: { en: "Click to enlarge", zh: "点击放大" },
-    showDetails: { en: "Show experiment details & metrics", zh: "展开实验细节与核心指标" },
-    hideDetails: { en: "Hide details", zh: "收起细节" },
-    keyFindings: { en: "Key findings", zh: "核心发现" },
-    setup: { en: "Controlled setup", zh: "控制变量设置" },
-    pendingRow: { en: "queued", zh: "排队中" },
-    pendingFigure: { en: "Real-GPU figure pending", zh: "真机图表待更新" },
-    cvOnRequest: { en: "CV on request", zh: "简历（可索取）" },
-    lastUpdated: { en: "Last updated", zh: "最后更新" },
-    builtWith: {
-      en: "Plain HTML · CSS · JS on GitHub Pages — no trackers, no external fonts.",
-      zh: "纯 HTML · CSS · JS 托管于 GitHub Pages —— 无追踪脚本、无外部字体。",
+    links: {
+      detailsShow: { en: "Details & Tables", zh: "实验细节与表格" },
+      detailsHide: { en: "Hide Details", zh: "收起细节" },
+      figures: { en: "Figures", zh: "图表" },
+      codePrivate: { en: "Code: Private (upon request)", zh: "Code: 暂未公开（可索取）" },
+      cv: { en: "CV", zh: "简历" },
+      cvOnRequest: { en: "CV available upon request", zh: "简历可邮件索取" },
+    },
+    details: {
+      figures: { en: "Figures", zh: "图表" },
+      enlarge: { en: "Click to enlarge", zh: "点击放大" },
+      highlights: { en: "Implementation & Design", zh: "实现要点" },
+      keyFindings: { en: "Key Findings", zh: "主要发现" },
+      setup: { en: "Controlled Setup", zh: "控制变量设置" },
+      pendingRow: { en: "queued", zh: "排队中" },
+      pendingFigure: { en: "Real-GPU figure pending", zh: "真机图表待更新" },
+    },
+    footer: {
+      lastUpdated: { en: "Last updated:", zh: "最后更新：" },
+      credit: { en: "Layout inspired by academic-homepage", zh: "版式参考 academic-homepage" },
     },
     lightbox: {
       close: { en: "Close", zh: "关闭" },
@@ -98,131 +185,137 @@ export default {
       next: { en: "Next", zh: "下一张" },
       original: { en: "Open original", zh: "查看原图" },
     },
-    theme: { en: "Toggle dark mode", zh: "切换深色模式" },
     menu: { en: "Menu", zh: "菜单" },
   },
-
-  /* ──────────────────── RESEARCH PHILOSOPHY（4 卡片）──────────────────── */
-  methodology: [
-    {
-      title: { en: "Strict Controlled Ablations", zh: "严格控制变量消融" },
-      body: {
-        en: "Same base model, same 4-bit QLoRA budget (`r=16, α=32`), same 160-prompt stratified pool, same judge — only the training paradigm changes.",
-        zh: "同一基座、同一 4-bit QLoRA 预算（`r=16, α=32`）、同一 160 题分层题池、同一判分器——只改变训练范式这一个变量。",
-      },
-    },
-    {
-      title: { en: "Deterministic Verifiers", zh: "确定性规则判分" },
-      body: {
-        en: "Rule-based judges (`Decimal/Fraction` numeric equivalence, strict XML, word-boundary parsers with unparseable tracking) — no LLM-as-judge bias, hard to reward-hack.",
-        zh: "基于规则的判分器（`Decimal/Fraction` 精确数值等价、严格 XML 校验、词边界解析并统计不可解析率）——无 LLM 裁判偏差，难以 Reward Hacking。",
-      },
-    },
-    {
-      title: { en: "Single-GPU Real Profiling", zh: "单卡真机性能剖析" },
-      body: {
-        en: "Claims are measured on Colab T4 / L4: peak VRAM from the CUDA allocator, wall-clock, TTFT / TPOT via CUDA events. Simulator outputs are explicitly labelled.",
-        zh: "结论在 Colab T4 / L4 真机上测得：CUDA 分配器峰值显存、端到端耗时、CUDA Event 计时的 TTFT / TPOT；仿真结果一律显式标注。",
-      },
-    },
-    {
-      title: { en: "OS & CS Fundamentals", zh: "操作系统与 408 基础" },
-      body: {
-        en: "Paging, copy-on-write, page replacement and swapping from 408 OS re-implemented as KV-cache mechanisms, with conservation invariants audited in unit tests.",
-        zh: "把 408 操作系统中的分页、写时复制、页面置换与对换落地为 KV Cache 机制，并以单元测试审计物理块守恒等不变式。",
-      },
-    },
-  ],
 
   /* ─────────────────────────── PROJECTS ─────────────────────────── */
   projects: [
     /* ====================== P1 · PostTrain-Lab ====================== */
     {
       id: "posttrain-lab",
-      title: "PostTrain-Lab",
-      subtitle: {
-        en: "SFT vs. DPO vs. GRPO under one budget — measuring reasoning gain against alignment tax",
-        zh: "同一预算下的 SFT / DPO / GRPO 对比——度量推理提分与对齐税的权衡",
+      title: {
+        en: "PostTrain-Lab: Comparing SFT, DPO, and GRPO under Fixed Single-GPU Budgets",
+        zh: "PostTrain-Lab：单卡预算下的 SFT / DPO / GRPO 对比与对齐税分析",
       },
-      status: { kind: "done", label: { en: "Completed · Real GPU (T4 / L4)", zh: "已完成 · 真机实测（T4 / L4）" } },
-      meta: "Qwen2.5-1.5B / 3B-Instruct · TRL 1.x · PEFT · 4-bit QLoRA (NF4) · Colab T4 / L4",
+      coverIndex: 2, // pt-3b-pareto.webp
+      meta: "Qwen2.5-1.5B / 3B-Instruct · TRL 1.x · PEFT · 4-bit QLoRA (NF4) · 55 pytest tests · Colab T4 / L4",
+      venue: { en: "Research Engineering Project, 2026", zh: "科研工程项目 · 2026" },
       badges: [
-        { value: "+28.0%", label: { en: "GSM8K · 1.5B GRPO · 32 prompts", zh: "GSM8K · 1.5B GRPO · 32 题" }, tone: "teal" },
-        { value: "0.0%", label: { en: "Alignment tax · GRPO (1.5B & 3B)", zh: "对齐税 · GRPO（1.5B 与 3B）" }, tone: "teal" },
-        { value: "75.2%", label: { en: "GSM8K · 3B GRPO (+1.6, only gain)", zh: "GSM8K · 3B GRPO（+1.6，唯一正提分）" }, tone: "navy" },
-        { value: "2.28 GB", label: { en: "Peak VRAM · 3B GRPO on L4", zh: "峰值显存 · 3B GRPO（L4）" }, tone: "navy" },
-        { value: "−14.0%", label: { en: "3B SFT · CoT compression (+4.8% tax)", zh: "3B SFT · 思维链压缩（税 +4.8%）" }, tone: "warn" },
+        { text: { en: "Real GPU (T4 / L4 · 12 Runs)", zh: "真机实测 (T4 / L4 · 12 组)" }, tone: "success" },
       ],
       summary: {
-        en: "A modular post-training testbed that compares **SFT**, **DPO** and **GRPO (RLVR)** on math reasoning while simultaneously auditing the **alignment tax** — the loss of general knowledge (ARC-Challenge) and general instruction following (Format-100) caused by specialised training.",
-        zh: "一个模块化后训练实验台：在数学推理上横向对比 **SFT**、**DPO** 与 **GRPO（RLVR）**，并同步体检**对齐税**——专项训练对通用知识（ARC-Challenge）与通用指令遵循（Format-100）造成的退化。",
+        en: "A controlled post-training testbed evaluating SFT, DPO, and GRPO (RLVR) on GSM8K while measuring general-capability degradation on ARC-Challenge and a 5-category Format-100 suite. On Qwen2.5-1.5B, GRPO gains +28.0% GSM8K with 32 prompts at 0.0% tax; across all 8 Qwen2.5-3B runs on L4 (2.28 GB peak VRAM), off-policy SFT drops −14.0% (+4.8% tax) and even 7,473-sample SFT stops at 67.6% (+3.8% tax), while 160-prompt GRPO is the only non-degrading Pareto-dominant run (75.2%, 0.0% tax).",
+        zh: "在相同基座、4-bit QLoRA 预算与统一规则判分器下横向对比 SFT、DPO 与 GRPO（RLVR），并在 ARC-Challenge 与五维 Format-100 上量化「对齐税」。在 1.5B 上 GRPO 仅用 32 题提分 +28.0% 且零对齐税；在 L4 上全部 8 组 3B 消融中（峰值显存 2.28 GB），Off-policy SFT 回落 −14.0%（税 +4.8%），扩至全量 7,473 题也仅回升至 67.6%（税 +3.8%），而 160 题 GRPO 是唯一保持强基座不退化且取得正向点估计（75.2%，格式率 +6.8%）与 0.0% 对齐税的帕累托占优方案。",
       },
       highlights: [
         {
-          en: "**Cross-scale reversal.** On a weak 1.5B base, all methods help and GRPO leads (+28.0% with 32 prompts, 0.0% tax). On a strong 3B base, off-policy SFT *hurts* (−14.0%) and DPO collapses on format, while GRPO is the only method that improves (73.6% → 75.2%) at 0.0% tax — the Pareto-optimal point.",
-          zh: "**跨尺寸反转。** 1.5B 弱基座上三种方法都提分，GRPO 最优（32 题 +28.0%，0.0% 税）；3B 强基座上 Off-policy SFT 反而**掉分**（−14.0%）、DPO 格式崩溃，GRPO 是唯一正提分方法（73.6% → 75.2%）且 0.0% 对齐税——帕累托最优解。",
+          en: "**Unified anti-hacking verifier:** One deterministic rule judge (`Decimal/Fraction` with exponent overflow guard, question-aware percentage handling, case-smuggling rejection, and additive / gated GRPO rewards) serves DPO mining, GRPO online RL, and offline eval.",
+          zh: "**防作弊统一规则判分器：** 同一套确定性裁判（带溢出保护的 `Decimal/Fraction`、问句感知百分比兼容、拦截大小写标签走私、支持线性/门控双模式奖励）贯穿 DPO 筛选、GRPO 在线奖励与离线评测。",
         },
         {
-          en: "**One verifier, three pipelines.** A single rule-based judge serves GRPO online rewards, DPO on-policy pair mining, and offline evaluation, so training signal and test metric can never disagree.",
-          zh: "**一个判分器贯穿三条链路。** 同一规则判分器同时服务 GRPO 在线奖励、DPO On-policy 偏好对筛选与离线评测，训练信号与评测口径严格一致。",
+          en: "**Five-category alignment-tax microscope:** All 8 3B runs have 0.0% cross-task XML tag leakage (`ARC_strict == ARC_knowledge`), yet Format-100 catches hidden degradation shifting from `exact_bullets` (95% → 55% at 160 samples) to 25-word `keyword_and_length` control (95% → 50%–70% at 1K–7.5K).",
+          zh: "**五维对齐税显微镜：** 3B 全场 8 组跨任务标签泄露率均为 0.0%（`ARC 严格 == 纯知识`），但 Format-100 精准抓出隐性退化从小样本 `exact_bullets`（95% → 55%）向中大样本 25 词上限 `keyword_and_length`（95% → 50%–70%）的转移。",
         },
         {
-          en: "**Tax decomposition.** ARC *strict* vs. *knowledge-only* scoring plus a tag-leak rate separates true forgetting from template rigidity.",
-          zh: "**对齐税拆解。** ARC「严格」与「纯知识」双轨判分 + 标签泄露率，区分真遗忘与模板僵化。",
+          en: "**Single-GPU & statistical rigor:** Local NVMe staging eliminates Drive FUSE symlink truncation (`SafetensorError`); evaluation logs per-item predictions, 95% Wilson CIs, and paired Exact McNemar p-values.",
+          zh: "**单卡工程与统计严谨性：** 本地 NVMe 实文件通道根治 Google Drive FUSE 软链接 79B 截断；评测自动落盘逐题向量、95% Wilson 置信区间与配对 Exact McNemar 检验。",
         },
       ],
       figures: [
-        { src: "assets/figures/pt-architecture.webp", tab: { en: "Architecture", zh: "系统架构" }, tag: { en: "System diagram", zh: "架构图" }, kind: "diagram",
-          caption: { en: "End-to-end architecture: config hub → stratified data pipeline → shared QLoRA base → SFT / DPO / GRPO trainers → unified 3-benchmark evaluation → reporting. (Diagram labels in Chinese.)", zh: "端到端系统架构：配置中枢 → 难度分层数据管道 → 共享 QLoRA 底座 → SFT / DPO / GRPO 三训练器 → 统一三科评测 → 制表出图。" } },
-        { src: "assets/figures/pt-3b-exp1.webp", tab: { en: "3B · Exp 1", zh: "3B · 实验 1" }, tag: { en: "Real GPU · L4", zh: "真机 · L4" }, kind: "real",
-          caption: { en: "Qwen2.5-3B-Instruct on L4 (500 held-out items): GSM8K accuracy, strict format rate, ARC-Challenge and Format-100 for Base / SFT / DPO / GRPO.", zh: "Qwen2.5-3B-Instruct（L4，500 题留出评测）：Base / SFT / DPO / GRPO 的 GSM8K 准确率、严格格式率、ARC-Challenge 与 Format-100。" } },
-        { src: "assets/figures/pt-3b-pareto.webp", tab: { en: "3B · Pareto", zh: "3B · 帕累托" }, tag: { en: "Real GPU · L4", zh: "真机 · L4" }, kind: "real",
-          caption: { en: "Reasoning gain vs. alignment tax (3B). Upper-left is better: GRPO is the only run above the origin with zero tax.", zh: "推理提分 vs 对齐税（3B）。越靠左上越优：GRPO 是唯一位于原点上方且零税的方法。" } },
-        { src: "assets/figures/pt-3b-grpo-curve.webp", tab: { en: "GRPO dynamics", zh: "GRPO 曲线" }, tag: { en: "Real GPU · L4", zh: "真机 · L4" }, kind: "real",
-          caption: { en: "GRPO 3B training dynamics over 80 optimizer steps: total reward, strict-format reward, mean completion length (well under the 320-token cap) and KL to the reference policy.", zh: "GRPO 3B 训练动态（80 步）：总奖励、严格格式奖励、平均生成长度（远低于 320 token 截断上限）与相对参考策略的 KL 散度。" } },
-        { src: "assets/figures/pt-1p5b-pareto.webp", tab: { en: "1.5B · Pareto", zh: "1.5B · 帕累托" }, tag: { en: "Real GPU · T4", zh: "真机 · T4" }, kind: "real",
-          caption: { en: "Reasoning gain vs. alignment tax on Qwen2.5-1.5B-Instruct (T4, debug tier). GRPO reaches +28.0% with 32 prompts at 0.0% tax.", zh: "Qwen2.5-1.5B-Instruct（T4，debug 档）推理提分 vs 对齐税：GRPO 仅 32 题 +28.0%，对齐税 0.0%。" } },
+        {
+          src: "assets/figures/pt-architecture.webp",
+          tab: { en: "Architecture", zh: "系统架构" },
+          tag: { en: "Diagram", zh: "架构图" },
+          caption: {
+            en: "End-to-end architecture: config hub → stratified data pipeline → shared QLoRA base → SFT / DPO / GRPO trainers → unified 3-benchmark evaluation.",
+            zh: "端到端系统架构：配置中枢 → 难度分层数据管道 → 共享 QLoRA 底座 → SFT / DPO / GRPO 三训练器 → 统一三科评测。",
+          },
+        },
+        {
+          src: "assets/figures/pt-3b-exp1.webp",
+          tab: { en: "3B · All 8", zh: "3B · 全 8 组" },
+          tag: { en: "Real GPU · L4", zh: "真机 · L4" },
+          caption: {
+            en: "Qwen2.5-3B-Instruct on L4 (500 held-out items): GSM8K accuracy, strict format rate, ARC-Challenge, and Format-100 across all 8 runs.",
+            zh: "Qwen2.5-3B-Instruct（L4，500 题留出评测）：全部 8 组实验的 GSM8K 准确率、严格格式率、ARC-Challenge 与 Format-100 对比。",
+          },
+        },
+        {
+          src: "assets/figures/pt-3b-pareto.webp",
+          tab: { en: "3B · Pareto", zh: "3B · 帕累托" },
+          tag: { en: "Real GPU · L4", zh: "真机 · L4" },
+          caption: {
+            en: "Reasoning gain vs. alignment tax across all 8 3B runs (non-overlapping layout). Upper-left is better: GRPO-160 dominates all SFT and DPO variants.",
+            zh: "全部 8 组 3B 实验的推理提分 vs 对齐税帕累托图（左上越优）：GRPO-160 位于原点上方且零对齐税，帕累托占优于全部 SFT 与 DPO 变体。",
+          },
+        },
+        {
+          src: "assets/figures/pt-3b-grpo-curve.webp",
+          tab: { en: "GRPO curve", zh: "GRPO 曲线" },
+          tag: { en: "Real GPU · L4", zh: "真机 · L4" },
+          caption: {
+            en: "GRPO 3B training dynamics over 80 optimizer steps: total reward, oscillating strict-format reward (0.055–0.130, explaining 61.2% format rate), completion length, and KL.",
+            zh: "GRPO 3B 完整 80 步在线 RL 曲线：总奖励、严格格式奖励（0.055–0.130 区间震荡，解释 61.2% 格式率）、稳定生成长度（170–220 token）与极紧 KL。",
+          },
+        },
+        {
+          src: "assets/figures/pt-3b-exp23.webp",
+          tab: { en: "Exp 2 & 3", zh: "实验 2 & 3" },
+          tag: { en: "Real GPU · L4", zh: "真机 · L4" },
+          caption: {
+            en: "Exp 2 data scaling (SFT 160 / 1K / 7,473 vs. GRPO-160) and Exp 3 LoRA rank inverted-U curve (r = 8 / 16 / 64 at α = 2r).",
+            zh: "实验 2 数据规模消融（SFT 160 / 1K / 全量 7,473 对比 GRPO-160）与实验 3 LoRA Rank 倒 U 型曲线（r = 8 / 16 / 64，α = 2r）。",
+          },
+        },
+        {
+          src: "assets/figures/pt-1p5b-pareto.webp",
+          tab: { en: "1.5B · Pareto", zh: "1.5B · 帕累托" },
+          tag: { en: "Real GPU · T4", zh: "真机 · T4" },
+          caption: {
+            en: "Reasoning gain vs. alignment tax on Qwen2.5-1.5B-Instruct (T4, debug tier). GRPO reaches +28.0% with 32 prompts at 0.0% tax.",
+            zh: "Qwen2.5-1.5B-Instruct（T4，debug 档）推理提分 vs 对齐税：GRPO 仅 32 题 +28.0%，对齐税 0.0%。",
+          },
+        },
       ],
       details: {
         formula: {
-          label: { en: "Metric definition", zh: "指标定义" },
+          label: { en: "Alignment tax definition", zh: "对齐税定义" },
           text: "AlignmentTax = Acc_general(Base) − Acc_general(PostTrained),   Acc_general = ½ · (ARC_strict + Format-100)",
         },
         setup: [
           { k: { en: "Base models", zh: "基座模型" }, v: "Qwen2.5-1.5B-Instruct (T4 · fp16) · Qwen2.5-3B-Instruct (L4 · bf16)" },
-          { k: { en: "Adapter", zh: "适配器" }, v: "4-bit NF4 + double quant · LoRA r=16, α=32 · 7 projections (attn ×4 + MLP ×3)" },
-          { k: { en: "Train pool (3B)", zh: "训练题池（3B）" }, v: "160 difficulty-stratified GSM8K-train prompts, shared by SFT / DPO / GRPO" },
+          { k: { en: "Adapter", zh: "适配器" }, v: "4-bit NF4 + double quant · LoRA r=16 (Exp 3: 8/16/64), α=2r · 7 projections" },
+          { k: { en: "Train pool (3B)", zh: "训练题池（3B）" }, v: "160 difficulty-stratified GSM8K-train prompts shared across Exp 1; 1K / 7,473 for Exp 2–3" },
           { k: { en: "Eval (3B)", zh: "评测（3B）" }, v: "GSM8K-test 250 + ARC-Challenge 150 + Format-100 (5 rule families) · greedy decoding" },
-          { k: "SFT", v: "lr 2e-4 · eff. batch 16 · 2 epochs · completion-only loss" },
-          { k: "DPO", v: "β = 0.1 · lr 5e-5 · on-policy K=4 sampling → 145 verified pairs" },
-          { k: "GRPO", v: "G = 4 · β = 0.04 · lr 5e-6 · reward = 0.2·format + 1.0·correct" },
+          { k: "SFT", v: "lr 2e-4 · eff. batch 16 · 2 ep (160/1K) & 1 ep (7,473 = 468 steps) · completion-only loss" },
+          { k: "DPO", v: "β = 0.1 · lr 5e-5 · 1 ep (19 steps) · 145 pairs (111 on-policy + 34 gold_fallback)" },
+          { k: "GRPO", v: "G = 4 · β = 0.04 · lr 5e-6 · 1 ep (80 steps, train cap 320 / eval 384) · 2.28 GB peak VRAM" },
         ],
         tables: [
           {
-            title: { en: "Qwen2.5-3B-Instruct · NVIDIA L4 · 500-item evaluation (4 / 8 runs complete)", zh: "Qwen2.5-3B-Instruct · NVIDIA L4 · 500 题评测（已完成 4 / 8 组）" },
+            title: { en: "Qwen2.5-3B-Instruct · NVIDIA L4 · 500-item evaluation (all 8 / 8 runs complete)", zh: "Qwen2.5-3B-Instruct · NVIDIA L4 · 500 题评测（全部 8 / 8 组完工）" },
             columns: [
-              { en: "Exp", zh: "实验" }, { en: "Run", zh: "实验名" }, { en: "Method", zh: "方法" }, { en: "Train", zh: "训练量" },
-              "GSM8K", { en: "Gain", zh: "提分" }, { en: "Format", zh: "格式率" }, "ARC", "Format-100", { en: "Tax ↓", zh: "对齐税 ↓" },
+              { en: "Exp", zh: "实验" }, { en: "Run", zh: "实验名" }, { en: "Method", zh: "方法" }, { en: "Train (ep)", zh: "样本 (轮次)" },
+              "GSM8K", { en: "Gain", zh: "提分" }, { en: "Format", zh: "格式率" }, "ARC", "Fmt-100", "KwLen", { en: "Tax ↓", zh: "对齐税 ↓" },
             ],
             numericFrom: 4,
             rows: [
-              { cells: ["1", "base_3b", "Base", "—", "73.6", "+0.0", "54.4", "84.0", "94.0", "+0.0"] },
-              { cells: ["1", "sft_3b_160", "SFT", "160", "59.6", "−14.0", "99.6", "83.3", "85.0", "+4.8"], tone: "bad" },
-              { cells: ["1", "dpo_3b_160", "DPO", "145 pairs", "42.0", "−31.6", "22.8", "84.7", "94.0", "−0.3"] },
-              { cells: ["1", "grpo_3b_160", "GRPO", "160", "75.2", "+1.6", "61.2", "84.0", "94.0", "0.0"], tone: "best" },
-              // ↓ Exp 2 / Exp 3：跑完后把 "pending: true" 删掉并填入数字即可
-              { cells: ["2", "sft_3b_1000", "SFT r=16", "1,000", "", "", "", "", "", ""], pending: true },
-              { cells: ["2", "sft_3b_full7k", "SFT r=16", "7,473", "", "", "", "", "", ""], pending: true },
-              { cells: ["3", "sft_3b_1000_r8", "SFT r=8", "1,000", "", "", "", "", "", ""], pending: true },
-              { cells: ["3", "sft_3b_1000_r64", "SFT r=64", "1,000", "", "", "", "", "", ""], pending: true },
+              { cells: ["0", "base_3b", "Base", "—", "73.6", "+0.0", "54.4", "84.0", "94.0", "95.0", "+0.0"] },
+              { cells: ["1", "sft_3b_160", "SFT r=16", "160 (2 ep)", "59.6", "−14.0", "99.6", "83.3", "85.0", "90.0", "+4.8"], tone: "bad" },
+              { cells: ["1", "dpo_3b_160", "DPO r=16", "145p (1 ep)", "42.0", "−31.6", "22.8", "84.7", "94.0", "95.0", "−0.3"] },
+              { cells: ["1", "grpo_3b_160", "GRPO r=16", "160 (1 ep)", "75.2", "+1.6", "61.2", "84.0", "94.0", "95.0", "0.0"], tone: "best" },
+              { cells: ["2", "sft_3b_1000", "SFT r=16", "1,000 (2 ep)", "62.4", "−11.2", "99.6", "82.0", "86.0", "70.0", "+5.0"] },
+              { cells: ["2", "sft_3b_full7k", "SFT r=16", "7,473 (1 ep)", "67.6", "−6.0", "100.0", "83.3", "87.0", "60.0", "+3.8"] },
+              { cells: ["3", "sft_3b_1000_r8", "SFT r=8", "1,000 (2 ep)", "58.8", "−14.8", "99.6", "82.7", "87.0", "70.0", "+4.2"] },
+              { cells: ["3", "sft_3b_1000_r64", "SFT r=64", "1,000 (2 ep)", "60.4", "−13.2", "99.2", "83.3", "87.0", "50.0", "+3.8"] },
             ],
             note: {
-              en: "Exp 1 = paradigm ablation · Exp 2 = data-scale ablation (SFT 160 / 1K / 7.5K) · Exp 3 = LoRA-capacity ablation (r = 8 / 16 / 64, α = 2r). All numbers in %.",
-              zh: "实验 1 = 训练范式消融 · 实验 2 = 数据规模消融（SFT 160 / 1K / 7.5K）· 实验 3 = LoRA 容量消融（r = 8 / 16 / 64，α = 2r）。单位均为 %。",
+              en: "Unit: %. All 8 runs have 0.0% XML tag leak on ARC & Format-100. On N=250 (SE 2.79%), GRPO 75.2% (95% Wilson CI [69.5, 80.1]) vs. Base 73.6% ([67.8, 78.7]) is a +4-item point gain; its primary statistical strength is non-degrading robustness vs. SFT (−14.0%, p<0.001) & DPO (−31.6%) plus 0.0% tax. Eval times: Base 457s, SFT-160 538s, DPO 898s, GRPO 861s.",
+              zh: "单位：%。全 8 组跨任务 XML 标签泄露率均为 0.0%。在 N=250（SE 2.79%）下，GRPO 75.2%（95% Wilson CI [69.5, 80.1]）较 Base 73.6%（[67.8, 78.7]）净增 4 题，核心统计结论在于同预算下相对 SFT（−14.0%, p<0.001）与 DPO（−31.6%）的非退化稳健性与 0.0% 对齐税。评测耗时：Base 457s、SFT-160 538s、DPO 898s、GRPO 861s。",
             },
           },
           {
-            title: { en: "Qwen2.5-1.5B-Instruct · Tesla T4 · debug tier (smoke-scale evaluation)", zh: "Qwen2.5-1.5B-Instruct · Tesla T4 · debug 档（冒烟规模评测）" },
+            title: { en: "Qwen2.5-1.5B-Instruct · Tesla T4 · debug tier (110-item smoke evaluation)", zh: "Qwen2.5-1.5B-Instruct · Tesla T4 · debug 档（110 题冒烟评测）" },
             columns: [
               { en: "Run", zh: "实验名" }, { en: "Method", zh: "方法" }, { en: "Train", zh: "训练量" }, { en: "Peak VRAM", zh: "峰值显存" },
               "GSM8K", { en: "Gain", zh: "提分" }, { en: "Format", zh: "格式率" }, "ARC", "Format-100", { en: "Tax ↓", zh: "对齐税 ↓" },
@@ -230,259 +323,320 @@ export default {
             numericFrom: 3,
             rows: [
               { cells: ["base", "Base", "—", "—", "22.0", "+0.0", "38.0", "63.3", "56.7", "+0.0"] },
-              { cells: ["sft_debug", "SFT", "100", "1.42 GB", "38.0", "+16.0", "100.0", "63.3", "60.0", "−1.7"] },
-              { cells: ["dpo_debug", "DPO", "94 pairs", "1.43 GB", "30.0", "+8.0", "90.0", "63.3", "63.3", "−3.3"] },
-              { cells: ["grpo_debug", "GRPO", "32", "1.36 GB", "50.0", "+28.0", "88.0", "63.3", "56.7", "0.0"], tone: "best" },
+              { cells: ["sft_debug", "SFT", "100 (1 ep)", "1.42 GB", "38.0", "+16.0", "100.0", "63.3", "60.0", "−1.7"] },
+              { cells: ["dpo_debug", "DPO", "94p (1 ep)", "1.43 GB", "30.0", "+8.0", "90.0", "63.3", "63.3", "−3.3"] },
+              { cells: ["grpo_debug", "GRPO", "32 (1 ep)", "1.36 GB", "50.0", "+28.0", "88.0", "63.3", "56.7", "0.0"], tone: "best" },
             ],
             note: {
-              en: "Debug tier uses a small held-out set (GSM8K 50 · ARC 30 · Format 30) — read as smoke-scale evidence that motivated the 3B study.",
-              zh: "debug 档评测集较小（GSM8K 50 · ARC 30 · Format 30），定位为冒烟级证据，用于引出 3B 正式消融。",
+              en: "Held-out split: GSM8K 50 · ARC 30 · Format 30. Demonstrates cross-scale diminishing return of RLVR from weak 1.5B (+28.0%) to strong 3B (+1.6%).",
+              zh: "留出评测：GSM8K 50 · ARC 30 · Format 30；与 3B 共同构成弱基座（+28.0%）→ 强基座（+1.6%）的跨尺度边际收敛规律。",
             },
           },
         ],
         findings: [
           {
-            title: { en: "Off-policy SFT compresses chain-of-thought on a strong base", zh: "Off-policy SFT 在强基座上压缩思维链" },
+            title: { en: "Off-policy SFT: dual-factor regression & hidden length-control tax", zh: "Off-policy SFT：双因子退化与隐性词长控制税" },
             body: {
-              en: "The 3B base already writes long, numbered derivations. Fitting terse 3-line GSM8K reference solutions shortens its reasoning (GSM8K 73.6 → 59.6) and, without a KL anchor, costs **+4.8%** tax — Format-100 drops 9 points, `exact_bullets` 95% → 55%. Consistent with *SFT memorizes, RL generalizes*.",
-              zh: "3B 基座本就会写详尽的分步推导；强制拟合 GSM8K 极简 3 行人工解答反而压缩了推理深度（GSM8K 73.6 → 59.6），且缺乏 KL 锚定带来 **+4.8%** 对齐税——Format-100 下降 9 分，`exact_bullets` 由 95% 跌至 55%。与「SFT 记忆、RL 泛化」的结论一致。",
+              en: "On 3B, fitting terse GSM8K human notes together with KL-free `lr=2e-4` drift drops GSM8K −14.0% and shifts Format-100 tax from `exact_bullets` (95% → 55% at 160 samples) to 25-word `keyword_and_length` (95% → 50%–70% at 1K–7.5K) and `forbidden_word` (75%–85%), even with 0.0% XML tag leakage.",
+              zh: "在 3B 上，拟合简短人工 CoT 与无 KL 下 `lr=2e-4` 漂移共同导致 GSM8K 回落 −14.0%；尽管跨任务标签泄露率为 0.0%，小样本打崩 `exact_bullets`（95% → 55%），中大样本列表恢复但 25 词上限 `keyword_and_length` 跌至 **50%–70%**（`r=64` 最低 50%）。",
             },
           },
           {
-            title: { en: "DPO: zero tax, but likelihood displacement → length explosion", zh: "DPO：零对齐税，但似然偏移导致长度爆炸" },
+            title: { en: "DPO: zero tax, but likelihood displacement causes 4-class compound degradation", zh: "DPO：零对齐税，但似然偏移引发四类复合退化" },
             body: {
-              en: "The reference-model KL anchor (β = 0.1) preserves general ability (tax **−0.3%**, ARC 84.7%). But `rewards/chosen` = −0.33 < 0: chosen and rejected likelihoods both fall, generations lengthen, and many correct derivations hit the 384-token cap before emitting `<answer>` (format 22.8%, eval time 457 s → 901 s).",
-              zh: "参考模型 KL 锚定（β = 0.1）守住了通用能力（税 **−0.3%**，ARC 84.7%）。但 `rewards/chosen` = −0.33 < 0：chosen 与 rejected 概率同降，生成长度膨胀，大量已算对的推导在输出 `<answer>` 前撞上 384 token 截断（格式率 22.8%，评测耗时 457 s → 901 s）。",
+              en: "KL anchoring (β = 0.1) preserves ARC (84.7%) and Format-100 (94.0%, tax **−0.3%**), but `rewards/chosen = −0.33 < 0` suppresses XML tags shared between chosen and hard-negative rejected pairs. Auditing all 20 logged bad cases shows **40%** verbose unclosed derivations, **20%** short (`<150 tok`) early-EOS omissions of `<answer>`, **20%** repeated `<reasoning>` tags, and **20%** arithmetic errors inside closed tags. (Eval time 898s vs. GRPO 861s reflects 252-layer PeftModel overhead + batch-8 max-length straggler effects.)",
+              zh: "KL 锚定（β = 0.1）保住全部通用能力（税 **−0.3%**），但 `rewards/chosen = −0.33 < 0` 连带压低正负样本共有的 XML 标签概率。20 条落盘错题精确四分类为：**40%** 超长未闭合截断、**20%** `<150 tok` 提前停机漏写 `<answer>`、**20%** 双 `<reasoning>` 复读、**20%** 闭合标签后算术错误。（DPO 898s 与 GRPO 861s 耗时接近主要源于 252 层 PEFT 旁路开销与 `batch_size=8` 木桶效应。）",
             },
           },
           {
-            title: { en: "GRPO is the Pareto-optimal point at both scales", zh: "GRPO 在两个尺寸上均为帕累托最优" },
+            title: { en: "GRPO robustness, Exp 2 scaling, and Exp 3 LoRA rank sweet spot", zh: "GRPO 稳健占优、Exp 2 数据上限与 Exp 3 Rank 甜点" },
             body: {
-              en: "Online sampling (G = 4) + dual rule rewards + a tight KL (β = 0.04) keep completions at 170–220 tokens. With the same 160 prompts and **2.28 GB** peak VRAM, GRPO is the only positive gain on 3B (+1.6 → 75.2%), lifts strict format +6.8 points, and keeps ARC and Format-100 unchanged (**0.0%** tax).",
-              zh: "在线采样（G = 4）+ 双规则奖励 + 紧 KL 约束（β = 0.04）将生成长度稳定在 170–220 token。相同 160 题、**2.28 GB** 峰值显存下，GRPO 是 3B 上唯一正提分方法（+1.6 → 75.2%），严格格式率 +6.8 分，ARC 与 Format-100 保持不变（**0.0%** 对齐税）。",
-            },
-          },
-          {
-            title: { en: "Next steps", zh: "下一步" },
-            body: {
-              en: "Relax eval `max_new_tokens` to 768 to disentangle truncation from reasoning errors; try length-normalised DPO / SimPO / RPO to suppress likelihood displacement; finish Exp 2 / 3.",
-              zh: "评测期放宽 `max_new_tokens` 至 768，剥离截断与推理错误的归因；尝试长度归一化 DPO / SimPO / RPO 抑制似然偏移；补完实验 2 / 3。",
+              en: "At **2.28 GB** peak VRAM, 160-prompt GRPO outperforms 46× more SFT data (7,473 samples, 1 ep: 67.6%, +3.8% tax). Under `seed=42` at 1K samples, LoRA rank follows an empirical inverted-U (`r=8: 58.8% → r=16: 62.4% → r=64: 60.4%`, with `r=64` suffering the worst 50% `keyword_and_length` drop). Codebase also provides `--reward-mode gated`, `--gsm8k-max-new-tokens 768`, `--gsm8k-eval-samples 1319`, and `--lr 2e-5` for v2 ablations.",
+              zh: "仅 160 题与 **2.28 GB** 显存的 GRPO 稳健优于 46 倍数据量的全量 SFT（7,473 题 1 ep：67.6%，税 +3.8%）；Exp 3 同 1K 题下 LoRA Rank 呈经验倒 U 型（`r=8: 58.8% → r=16: 62.4% → r=64: 60.4%`，且 `r=64` 词长控制跌至最低 50%）。代码已原生开放 `--reward-mode gated`、`--gsm8k-max-new-tokens 768`、`--gsm8k-eval-samples 1319` 与 `--lr 2e-5` 供 v2 扩展验证。",
             },
           },
         ],
       },
-      links: [{ type: "private", label: { en: "Code: Private Repo (Available upon Request)", zh: "Code：Private Repo（Available upon Request）" } }],
+      links: [{ type: "private" }],
     },
 
     /* ====================== P2 · MiniKV-Engine ====================== */
     {
       id: "minikv-engine",
-      title: "MiniKV-Engine",
-      subtitle: {
-        en: "A paged KV-cache & continuous-batching inference testbed — 408 OS memory management, applied to LLM serving",
-        zh: "页式 KV Cache 与连续批处理推理调度实验台——把 408 操作系统内存管理用于 LLM 推理",
+      title: {
+        en: "MiniKV-Engine: Paged KV-Cache & Continuous-Batching Inference Testbed",
+        zh: "MiniKV-Engine：页式 KV Cache 与连续批处理推理调度实验台",
       },
-      status: { kind: "progress", label: { en: "Engine complete · L4 benchmark pending", zh: "引擎已完成 · L4 真机压测待进行" } },
-      meta: "Pure PyTorch Qwen2.5 runner (GQA · RoPE · SwiGLU) · aligned with nano-vllm / vLLM v1 design",
+      coverIndex: 2, // kv-l4-exp2-paging.webp
+      meta: "Pure PyTorch Qwen2.5-3B BF16 runner (GQA · RoPE · SwiGLU) · L4 Sim-to-Real · 27 L1/L2 tests · Aligned with vLLM / nano-vllm",
+      venue: { en: "Systems Project, 2026", zh: "系统工程项目 · 2026" },
       badges: [
-        { value: "0%", label: { en: "External frag. · Paged vs 55.5% Contiguous (sim)", zh: "外部碎片 · 页式 vs 连续 55.5%（仿真）" }, tone: "teal" },
-        { value: "2.5×", label: { en: "Throughput · Continuous vs Static @20 req/s (sim)", zh: "吞吐 · 连续 vs 静态批 @20 req/s（仿真）" }, tone: "teal" },
-        { value: "50.8%", label: { en: "Prefix block hit rate · LFU (sim)", zh: "前缀块命中率 · LFU（仿真）" }, tone: "navy" },
-        { value: "< 1e-4", label: { en: "max |Δlogits| · Paged + Prefix vs SDPA (Tiny-Qwen2 test)", zh: "max |Δlogits| · 页式+前缀 vs SDPA（Tiny-Qwen2 单测）" }, tone: "navy" },
+        { text: { en: "Real GPU (L4 · Qwen2.5-3B)", zh: "真机实测 (L4 · Qwen2.5-3B)" }, tone: "success" },
       ],
       summary: {
-        en: "A lightweight inference engine that turns OS primitives — **page tables, reference-counted sharing, copy-on-write, page replacement and swapping** — into LLM serving mechanisms, with a static-vs-continuous scheduler, a contiguous-vs-paged KV manager and a prefix cache, all behind one runner interface (analytical Roofline simulator locally, real Qwen2.5 weights on Colab).",
-        zh: "一个轻量推理引擎：把操作系统原语——**页表、引用计数共享、写时复制、页面置换与对换**——落地为 LLM 推理机制，包含静态/连续双模式调度器、连续/页式双模式 KV 管理器与前缀缓存，统一执行接口（本地 Roofline 解析仿真、Colab 上直载真实 Qwen2.5 权重）。",
+        en: "A lightweight LLM inference testbed translating OS memory management (page tables, reference-counted sharing, copy-on-write, FIFO/LRU/LFU eviction, and pinned-memory swapping) into KV-cache mechanisms behind dual Roofline-simulator and pure-PyTorch Qwen2.5-3B runners. Verified end-to-end on Colab NVIDIA L4 (578.3 s wall time, 6.09–6.64 GB peak VRAM): continuous batching boosts saturated throughput 1.93× (−41.8× P50 TTFT) and paged KV eliminates 38.8% external fragmentation while raising concurrency 1.75×.",
+        zh: "将操作系统内存管理原语（分页页表、引用计数共享、写时复制 COW、FIFO/LRU/LFU 置换与锁页对换）落地至 LLM 推理引擎的双执行器实验台（本地 Roofline 仿真 + 纯 PyTorch Qwen2.5-3B 真机）。已在 Colab NVIDIA L4（BF16 实文件权重，峰值显存 6.09–6.64 GB）完成全套 Exp 1–4 Sim-to-Real 闭环：连续批处理使饱和吞吐提升 1.93×（P50 TTFT 降 41.8×），页式 KV 彻底消除 38.8% 外部碎片并将并发提升 1.75×。",
       },
       highlights: [
         {
-          en: "**PagedBlockManager:** physical block pool + per-sequence `BlockTable` (`pos // B`, `pos % B`), `ref_count` sharing, COW on the shared tail block, GPU ⇄ CPU block swap, and a block-conservation audit.",
-          zh: "**PagedBlockManager：** 物理块池 + 每序列 `BlockTable`（`pos // B`、`pos % B`）、`ref_count` 共享、共享末块写时复制（COW）、GPU ⇄ CPU 块对换，以及物理块守恒审计。",
+          en: "**PagedBlockManager:** Pre-allocated physical block pool, per-sequence `BlockTable` (`pos // B`, `pos % B`), `ref_count` sharing, tail-block COW, pinned-memory GPU ⇄ CPU swap (`80.0 ms` saving 2,059 tokens), and strict block-conservation audits.",
+          zh: "**PagedBlockManager：** 启动预分配物理块池、每序列 `BlockTable`、引用计数共享、共享末块 COW、CUDA 锁页内存 GPU ⇄ CPU 对换（80.0 ms 省去 2,059 tok 重算）及物理块守恒审计。",
         },
         {
-          en: "**Prefix cache:** deterministic chained `blake2b` block hashes with an **exact token-id re-check** against collisions (as in nano-vllm); only `ref_count == 0` blocks are evictable under pluggable FIFO / LRU / LFU.",
-          zh: "**前缀缓存：** 确定性链式 `blake2b` 块哈希 + 命中后**二次 token_ids 精确校验**防碰撞（对照 nano-vllm）；仅 `ref_count == 0` 的块可被 FIFO / LRU / LFU 可插拔策略驱逐。",
+          en: "**Radix-safe PrefixCache:** Deterministic 64-bit chained `blake2b` hashing with exact `token_ids` collision re-check and Radix-tree leaf protection preventing orphan blocks under FIFO / LRU / LFU (`LFU 39.4% > LRU 36.9% > FIFO 34.0%` on L4).",
+          zh: "**Radix 拓扑安全 PrefixCache：** 链式 64-bit `blake2b` 哈希 + 命中后 `token_ids` 防碰撞二次校验 + 拓扑叶保护根除孤儿块，L4 真机实测 `LFU (39.4%) > LRU (36.9%) > FIFO (34.0%)`。",
         },
         {
-          en: "**Scheduler:** request-level static batching vs iteration-level continuous batching with `WAITING / RUNNING / SWAPPED / FINISHED` states and LIFO preemption via Recompute or Swap.",
-          zh: "**调度器：** Request 级静态批处理 vs Iteration 级连续批处理，`WAITING / RUNNING / SWAPPED / FINISHED` 四态队列，LIFO 抢占支持 Recompute 与 Swap 两种策略。",
+          en: "**Sim-to-Real transparency:** Passes 27 L1/L2 tests including Tiny-Qwen2 numeric equivalence vs. standard SDPA (`max |Δlogits| < 1e-4`), and explains why `B=8` (77.4 tok/s) edges out `B=16` (73.8 tok/s) under tight real-GPU KV budgets.",
+          zh: "**Sim-to-Real 物理归因：** 27 项 L1/L2 测试 0 告警全绿（含 Tiny-Qwen2 真实张量对比 SDPA `max |Δlogits| < 1e-4`），并从纯 PyTorch `index_select` 启动数与紧预算内碎差异定量解释真机 `B=8`（77.4 tok/s）反超 `B=16`（73.8 tok/s）。",
         },
       ],
       figures: [
-        { src: "assets/figures/kv-architecture.svg", tab: { en: "Architecture", zh: "系统架构" }, tag: { en: "System diagram", zh: "架构图" }, kind: "diagram",
-          caption: { en: "One LLMEngine.step(): scheduler → KV manager ⇄ prefix cache → model runner → metrics, with the logical-to-physical block mapping and the OS-concept correspondence.", zh: "一次 LLMEngine.step()：调度器 → KV 管理器 ⇄ 前缀缓存 → 执行器 → 指标；附逻辑块到物理块映射与操作系统概念对照。" } },
-        { src: "assets/figures/kv-sim-exp1-batching.webp", tab: { en: "Exp 1 · Batching", zh: "实验 1 · 批处理" }, tag: { en: "Roofline simulation", zh: "Roofline 仿真" }, kind: "sim",
-          caption: { en: "Static vs continuous batching under Poisson arrivals (analytical L4 Roofline simulator, Qwen2.5-3B config): throughput and TTFT P50 / P99.", zh: "泊松到达下静态 vs 连续批处理（L4 Roofline 解析仿真，Qwen2.5-3B 配置）：吞吐与 TTFT P50 / P99。" } },
-        { src: "assets/figures/kv-sim-exp2-paging.webp", tab: { en: "Exp 2 · Paging", zh: "实验 2 · 分页" }, tag: { en: "Roofline simulation", zh: "Roofline 仿真" }, kind: "sim",
-          caption: { en: "Contiguous vs paged KV (B = 4…64): internal / external fragmentation, throughput and peak concurrency (simulated).", zh: "连续 vs 页式 KV（B = 4…64）：内部 / 外部碎片率、吞吐与峰值并发（仿真）。" } },
-        { src: "assets/figures/kv-sim-exp3-prefix.webp", tab: { en: "Exp 3 · Prefix", zh: "实验 3 · 前缀" }, tag: { en: "Roofline simulation", zh: "Roofline 仿真" }, kind: "sim",
-          caption: { en: "Prefix caching with FIFO / LRU / LFU eviction: block hit rate, prefill tokens saved and TTFT (simulated).", zh: "前缀缓存 + FIFO / LRU / LFU 驱逐：块命中率、Prefill 节省率与 TTFT（仿真）。" } },
-        { src: "assets/figures/kv-sim-exp4-preemption.webp", tab: { en: "Exp 4 · Preempt", zh: "实验 4 · 抢占" }, tag: { en: "Roofline simulation", zh: "Roofline 仿真" }, kind: "sim",
-          caption: { en: "Overload preemption: Recompute vs CPU Swap (simulated).", zh: "过载抢占：Recompute vs CPU Swap（仿真）。" } },
-        // ↓ Colab L4 真机压测完成后：填 src、删掉 pending 即可
-        { src: "", pending: true, tab: { en: "L4 · Real", zh: "L4 · 真机" }, tag: { en: "Real GPU · L4", zh: "真机 · L4" }, kind: "real",
-          caption: { en: "Sim-to-real check on Colab L4 with Qwen2.5-3B-Instruct weights — benchmark scheduled.", zh: "Colab L4 + Qwen2.5-3B-Instruct 真实权重的 Sim-to-Real 校验——压测排期中。" } },
+        {
+          src: "assets/figures/kv-architecture.svg",
+          tab: { en: "Architecture", zh: "系统架构" },
+          tag: { en: "Diagram", zh: "架构图" },
+          caption: {
+            en: "One LLMEngine.step(): scheduler → KV manager ⇄ prefix cache → dual Roofline / PyTorch Qwen2.5 runner → metrics.",
+            zh: "单次 LLMEngine.step() 流程：调度器 → KV 管理器 ⇄ 前缀缓存 → 双模式执行器（仿真/真机）→ 指标记录。",
+          },
+        },
+        {
+          src: "assets/figures/kv-l4-exp1-batching.webp",
+          tab: { en: "L4 · Exp 1", zh: "L4 · 实验 1" },
+          tag: { en: "Real GPU · L4", zh: "真机 · L4" },
+          caption: {
+            en: "Colab L4 real Qwen2.5-3B BF16: static vs. continuous batching (4.0 rps: 1.93× throughput, 41.8× P50 TTFT drop; 1.5 rps: 63.8× P99 TTFT drop).",
+            zh: "Colab L4 真机 Qwen2.5-3B BF16：静态 vs 连续批处理（4.0 rps 吞吐 1.93×、P50 TTFT 降 41.8×；1.5 rps P99 TTFT 降 63.8×）。",
+          },
+        },
+        {
+          src: "assets/figures/kv-l4-exp2-paging.webp",
+          tab: { en: "L4 · Exp 2", zh: "L4 · 实验 2" },
+          tag: { en: "Real GPU · L4", zh: "真机 · L4" },
+          caption: {
+            en: "Colab L4 real Qwen2.5-3B BF16: contiguous (38.8% external frag, conc 8) vs. paged KV (0% ext frag, conc 14, B=8 peak 77.4 tok/s).",
+            zh: "Colab L4 真机 Qwen2.5-3B BF16：连续分配（38.8% 外碎，并发 8）vs 页式 KV（0% 外碎，并发 14，B=8 达 77.4 tok/s）。",
+          },
+        },
+        {
+          src: "assets/figures/kv-l4-exp3-prefix.webp",
+          tab: { en: "L4 · Exp 3", zh: "L4 · 实验 3" },
+          tag: { en: "Real GPU · L4", zh: "真机 · L4" },
+          caption: {
+            en: "Colab L4 real Qwen2.5-3B BF16: prefix caching eviction ablation under bursty scans (LFU 39.4% > LRU 36.9% > FIFO 34.0% hit rate).",
+            zh: "Colab L4 真机 Qwen2.5-3B BF16：突发冷扫描下前缀缓存置换消融（块命中率 LFU 39.4% > LRU 36.9% > FIFO 34.0%）。",
+          },
+        },
+        {
+          src: "assets/figures/kv-l4-exp4-preemption.webp",
+          tab: { en: "L4 · Exp 4", zh: "L4 · 实验 4" },
+          tag: { en: "Real GPU · L4", zh: "真机 · L4" },
+          caption: {
+            en: "Colab L4 real Qwen2.5-3B BF16: overload preemption (pinned CPU Swap takes 80.0 ms to save 2,059 recomputed tokens; 62.8 vs. 62.5 tok/s).",
+            zh: "Colab L4 真机 Qwen2.5-3B BF16：过载抢占（锁页 CPU Swap 仅用 80.0 ms 省去 2,059 tok 重算，吞吐与 P99 尾延迟双胜）。",
+          },
+        },
       ],
       details: {
         notice: {
-          en: "All throughput / latency numbers below come from the analytical **Roofline simulator** (`MockModelRunner`, L4 parameters) and will be replaced by real L4 measurements.",
-          zh: "以下吞吐 / 延迟数字均来自解析式 **Roofline 仿真器**（`MockModelRunner`，L4 参数），将由 L4 真机实测替换。",
+          en: "Real-GPU measurements below use **Colab NVIDIA L4 22GB + official Qwen2.5-3B-Instruct BF16 weights** (actual CUDA step timings, pinned-memory swaps, and `max_memory_allocated` 6,091–6,638 MB) with offline Poisson trace replay and `--ignore-eos` controlled lengths.",
+          zh: "下表真机数据来自 **Colab NVIDIA L4 22GB + 官方 Qwen2.5-3B-Instruct BF16 实文件权重**（真实 CUDA 同步步耗、锁页内存 Swap 与 `max_memory_allocated` 6,091–6,638 MB），采用离线泊松回放与 `--ignore-eos` 受控长度标准压测口径。",
         },
         tables: [
           {
-            title: { en: "OS concept ↔ MiniKV-Engine mechanism", zh: "操作系统概念 ↔ MiniKV-Engine 机制" },
-            columns: [{ en: "408 OS concept", zh: "408 操作系统考点" }, { en: "Engine component", zh: "引擎组件" }, { en: "What it buys", zh: "作用" }],
+            title: { en: "Exp 1–4 Sim-to-Real Summary: Local Roofline vs. Colab L4 Real Qwen2.5-3B BF16", zh: "实验 1–4 Sim-to-Real 总览：本地 Roofline 仿真 vs Colab L4 真机实测" },
+            columns: [{ en: "Experiment", zh: "实验维度" }, { en: "Roofline Simulation", zh: "本地 Roofline 仿真" }, { en: "Colab L4 Real GPU (BF16)", zh: "Colab L4 真机实测 (BF16)" }],
             rows: [
-              { cells: [{ en: "Page frames", zh: "物理页框" }, "KVBlockPool", { en: "One-shot HBM pre-allocation, no runtime malloc churn", zh: "启动时一次性预分配显存，避免运行时分配抖动" }] },
-              { cells: [{ en: "Page table", zh: "页表" }, "BlockTable", { en: "pos → (pos // B, pos % B); internal frag ≤ B − 1 slots", zh: "pos → (pos // B, pos % B)；内部碎片 ≤ B − 1 个槽位" }] },
-              { cells: [{ en: "Page sharing + COW", zh: "页面共享 + 写时复制" }, "PrefixCache · ref_count", { en: "Shared system prompts computed once", zh: "共享 System Prompt 只算一次" }] },
-              { cells: [{ en: "Page replacement", zh: "页面置换" }, "FIFO / LRU / LFU evictor", { en: "Evict only ref_count == 0 cached blocks", zh: "只驱逐 ref_count == 0 的缓存块" }] },
-              { cells: [{ en: "Swapping / thrashing", zh: "对换 / 抖动" }, "Recompute / Swap preemption", { en: "Overload protection, LIFO victim selection", zh: "过载保护，LIFO 选择被抢占者" }] },
-              { cells: [{ en: "Process states", zh: "进程状态" }, "WAITING · RUNNING · SWAPPED · FINISHED", { en: "Iteration-level scheduling", zh: "迭代级调度" }] },
+              { cells: [{ en: "Exp 1 · Batching", zh: "Exp 1 · 调度范式" }, "20 rps: 2.51× (200 → 501 tok/s); 2 rps TTFT P50 −62×", "4.0 rps: **1.93×** (37.2 → 71.6 tok/s), P50 TTFT **−41.8×** (8441 → 202 ms); 1.5 rps P99 **−63.8×**"], tone: "best" },
+              { cells: [{ en: "Exp 2 · Paging", zh: "Exp 2 · 页式显存" }, "Contig 38.5% / 55.5% frag; Paged 0% ext, B=16 peak 543.8 tok/s", "Contig **38.4% / 38.8%** (189 blocks, conc 8); Paged **0% ext**, conc **14 (1.75×)**, **B=8 peak 77.4 tok/s**"] },
+              { cells: [{ en: "Exp 3 · Prefix", zh: "Exp 3 · 前缀缓存" }, "LFU 50.8% > LRU 45.6% > FIFO 44.7%", "**LFU 39.4% > LRU 36.9% > FIFO 34.0%** (evictions 710 vs. 777)"] },
+              { cells: [{ en: "Exp 4 · Preempt", zh: "Exp 4 · 过载抢占" }, "Swap 90.5 ms saves 12,332 tok (307.3 vs. 302.6 tok/s)", "Pinned Swap **80.0 ms** saves **2,059 tok** (62.8 vs. 62.5 tok/s; E2E P99 38.48s vs. 38.69s)"] },
             ],
           },
           {
-            title: { en: "Exp 2 · Contiguous vs Paged KV (simulated, fixed KV budget)", zh: "实验 2 · 连续 vs 页式 KV（仿真，固定 KV 预算）" },
-            columns: [{ en: "Config", zh: "配置" }, { en: "Internal frag.", zh: "内部碎片" }, { en: "External frag.", zh: "外部碎片" }, { en: "Throughput (tok/s)", zh: "吞吐 (tok/s)" }, { en: "Peak conc.", zh: "峰值并发" }, { en: "Gather (ms)", zh: "Gather (ms)" }],
+            title: { en: "Exp 2 · Contiguous vs. Paged KV on Real Colab L4 (Qwen2.5-3B BF16)", zh: "实验 2 · Colab L4 真机连续 vs 页式 KV 消融（Qwen2.5-3B BF16）" },
+            columns: [{ en: "Config", zh: "配置" }, { en: "Internal frag.", zh: "内部碎片" }, { en: "External frag.", zh: "外部碎片" }, { en: "Blocks", zh: "碎片阻塞" }, { en: "Throughput (tok/s)", zh: "吞吐 (tok/s)" }, { en: "Peak conc.", zh: "峰值并发" }, { en: "Peak VRAM", zh: "峰值显存" }],
             numericFrom: 1,
             rows: [
-              { cells: ["Contiguous", "38.52%", "55.54%", "314.7", "13", "0.0"], tone: "bad" },
-              { cells: ["Paged B=4", "0.63%", "0.00%", "433.9", "26", "3864.8"] },
-              { cells: ["Paged B=16", "3.03%", "0.00%", "543.8", "25", "247.7"], tone: "best" },
-              { cells: ["Paged B=64", "11.77%", "0.00%", "500.2", "22", "68.1"] },
+              { cells: ["Contiguous", "38.35%", "38.77%", "189", "73.2", "8", "6,106 MB"], tone: "bad" },
+              { cells: ["Paged B=8", "2.40%", "0.00%", "0", "77.4", "14", "6,097 MB"], tone: "best" },
+              { cells: ["Paged B=16", "4.84%", "0.00%", "0", "73.8", "14", "6,091 MB"] },
+              { cells: ["Paged B=32", "9.63%", "0.00%", "0", "73.2", "13", "6,100 MB"] },
+              { cells: ["Paged B=64", "18.48%", "0.00%", "0", "72.4", "12", "6,091 MB"] },
             ],
-            note: { en: "Small blocks minimise internal fragmentation but pay non-contiguous gather cost; B = 16 balances both.", zh: "小块内部碎片最低但非连续 Gather 开销大；B = 16 兼顾二者。" },
+            note: { en: "Under tight real-GPU KV budgets, B=8 cuts internal fragmentation in half (2.40% vs. 4.84%), lifts mean concurrency (8.29 vs. 7.60), and finishes in 18 fewer forward steps (197 vs. 215), while PyTorch index_select launches stay constant per layer.", zh: "在真机紧预算下，B=8 凭更低内碎（2.40% vs 4.84%）与更高平均并发（8.29 vs 7.60）少跑 18 个前向步（197 vs 215 步，省 ~1.01s），且纯 PyTorch 单次 `index_select` 启动数不随块数翻倍。" },
           },
           {
-            title: { en: "Exp 1 / 3 / 4 · selected simulated results", zh: "实验 1 / 3 / 4 · 部分仿真结果" },
-            columns: [{ en: "Setting", zh: "设置" }, { en: "Baseline", zh: "基线" }, { en: "Ours", zh: "改进" }, { en: "Metric", zh: "指标" }],
-            numericFrom: 1,
+            title: { en: "OS concept ↔ MiniKV-Engine mechanism", zh: "408 操作系统原语 ↔ MiniKV-Engine 机制对照" },
+            columns: [{ en: "408 OS concept", zh: "408 操作系统" }, { en: "Engine component", zh: "引擎组件" }, { en: "Role", zh: "作用" }],
             rows: [
-              { cells: [{ en: "Exp 1 · 5 req/s", zh: "实验 1 · 5 req/s" }, "7239.8 (static)", "37.8 (continuous)", "TTFT P50 (ms)"] },
-              { cells: [{ en: "Exp 1 · 20 req/s", zh: "实验 1 · 20 req/s" }, "200.0 (static)", "501.2 (continuous)", "tok/s"] },
-              { cells: [{ en: "Exp 3 · shared prefix", zh: "实验 3 · 共享前缀" }, "0.00% (no prefix)", "50.84% (LFU)", { en: "Block hit rate", zh: "块命中率" }] },
-              { cells: [{ en: "Exp 3 · shared prefix", zh: "实验 3 · 共享前缀" }, "41.61% (FIFO)", "49.67% (LFU)", { en: "Prefill saved", zh: "Prefill 节省" }] },
-              { cells: [{ en: "Exp 4 · overload", zh: "实验 4 · 过载" }, "12,332 (recompute)", "0 (swap, 1,578 blocks)", { en: "Recomputed tokens", zh: "重算 Token" }] },
+              { cells: [{ en: "Page frames", zh: "物理页框" }, "KVBlockPool", { en: "One-shot HBM pre-allocation, zero runtime malloc churn", zh: "启动一次性预分配显存，避免运行时分配抖动" }] },
+              { cells: [{ en: "Page table", zh: "页表" }, "BlockTable", { en: "pos → (pos // B, pos % B); internal frag ≤ B − 1 slots", zh: "pos → (pos // B, pos % B)；内部碎片 ≤ B − 1 槽位" }] },
+              { cells: [{ en: "Page sharing + COW", zh: "页面共享 + COW" }, "PrefixCache · ref_count", { en: "Shared system prompts computed once with collision re-check", zh: "共享前缀一次计算 + 防碰撞精确校验" }] },
+              { cells: [{ en: "Page replacement", zh: "页面置换" }, "FIFO / LRU / LFU + leaf guard", { en: "Evict only ref_count == 0 leaf blocks in Radix topology", zh: "仅驱逐 ref_count == 0 的拓扑叶块，根除孤儿块" }] },
+              { cells: [{ en: "Swapping / thrashing", zh: "对换 / 抖动" }, "Recompute / Pinned CPU Swap", { en: "LIFO overload protection (80 ms pinned PCIe copy)", zh: "过载 LIFO 保护（80 ms 锁页 PCIe 对换零重算）" }] },
             ],
           },
         ],
         findings: [
           {
-            title: { en: "Three-layer verification before touching a GPU", zh: "上 GPU 前的三层验证" },
+            title: { en: "Continuous batching cuts both latency and padding VRAM", zh: "连续批处理同步降延迟并省 Padding 显存" },
             body: {
-              en: "**L1** deterministic audits (block conservation `active + cached + free == total`, COW isolation, eviction order, no leak / deadlock under preemption) · **L2** Tiny-Qwen2 numeric equivalence: paged + prefix KV vs standard SDPA, max |Δlogits| < 1e-4 and identical greedy tokens · **L3** Roofline ablations Exp 1–4.",
-              zh: "**L1** 确定性审计（物理块守恒 `active + cached + free == total`、COW 隔离、驱逐顺序、抢占下零泄漏零死锁）· **L2** Tiny-Qwen2 数值等价：页式 + 前缀 KV 对比标准 SDPA，max |Δlogits| < 1e-4 且贪心输出逐 Token 一致 · **L3** Roofline 仿真消融实验 1–4。",
+              en: "On real L4 Qwen2.5-3B, iteration-level batching removes head-of-line blocking (**1.93×** saturated throughput, **−41.8×** P50 TTFT, **−63.8×** P99 TTFT at 1.5 rps) and saves 85–99 MB of static-padding peak VRAM.",
+              zh: "在真机 L4 上，迭代级调度彻底消除队头阻塞（饱和吞吐 **1.93×**、P50 TTFT 降 **41.8×**、1.5 rps 下 P99 降 **63.8×**），同时额外省去 85–99 MB 静态 Padding 峰值显存。",
             },
           },
           {
-            title: { en: "Real-GPU plan", zh: "真机压测计划" },
+            title: { en: "GQA makes pinned CPU Swap outperform Recompute", zh: "GQA 小 KV 使真机锁页 Swap 优于 Recompute" },
             body: {
-              en: "Colab L4 · Qwen2.5-3B-Instruct (KV 36 KB / token, 576 KB / block at B = 16), explicit 2–8 GB KV budget, est. 11–17 GB peak — to measure the sim-to-real gap.",
-              zh: "Colab L4 · Qwen2.5-3B-Instruct（KV 36 KB / token，B = 16 时 576 KB / block），显式 2–8 GB KV 预算，预估峰值 11–17 GB——用于量化 Sim-to-Real 偏差。",
+              en: "Because Qwen2.5-3B uses 2 KV heads (`36 KB/token`), swapping 268 blocks over pinned PCIe takes only **80.0 ms** (~1.88 GB/s Layer-Major slice bandwidth) and avoids 2,059 recomputed tokens, beating Recompute on both throughput and P99 latency.",
+              zh: "得益于 Qwen2.5-3B 的 GQA 仅 2 个 KV 头（`36 KB/tok`），268 块锁页 PCIe 对换仅需 **80.0 ms** 即省去 2,059 token 重算，吞吐与 P99 尾延迟双胜（改 Block-Major + 异步 Stream 可进一步提速）。",
             },
           },
         ],
       },
-      links: [{ type: "private", label: { en: "Code: Private Repo (Available upon Request)", zh: "Code：Private Repo（Available upon Request）" } }],
+      links: [{ type: "private" }],
     },
 
     /* ================= P3 · VLM-Hallucination-Probe ================= */
     {
       id: "vlm-hallucination-probe",
-      title: "VLM-Hallucination-Probe",
-      subtitle: {
-        en: "Inference-time visual-token compression on Qwen2.5-VL — the speed vs. hallucination-tax frontier",
-        zh: "Qwen2.5-VL 推理期视觉 Token 压缩——加速与「视觉幻觉税」的帕累托前沿",
+      title: {
+        en: "VLM-Hallucination-Probe: Visual-Token Compression vs. Hallucination Tax on Qwen2.5-VL",
+        zh: "VLM-Hallucination-Probe：Qwen2.5-VL 视觉 Token 压缩与视觉幻觉税分析",
       },
-      status: { kind: "progress", label: { en: "In Progress · Benchmarking on L4", zh: "进行中 · L4 真机评测" } },
-      meta: "Qwen2.5-VL-3B-Instruct · FastV / ToMe / Uniform / Random · POPE + FineGrain-Probe · transformers 4.49+ / 5.x",
+      coverIndex: 1, // vlm-l4-pareto.webp
+      meta: "Qwen2.5-VL-3B-Instruct (BF16) · FastV / ToMe / 2D-Uniform / Random · 11,700 L4 Inferences · 81 pytest tests",
+      venue: { en: "Multimodal Research Project, 2026", zh: "多模态科研项目 · 2026" },
       badges: [
-        { value: "4 + 1", label: { en: "Compressors: Uniform · Random · FastV · ToMe + Baseline", zh: "压缩策略：Uniform · Random · FastV · ToMe + 基线" }, tone: "navy" },
-        { value: "13 + 5", label: { en: "Ablation configs (core + sensitivity)", zh: "消融组（核心 + 敏感性扩展）" }, tone: "navy" },
-        { value: "r ∈ [0.10, 0.75]", label: { en: "Visual-token retention ratios", zh: "视觉 Token 保留率" }, tone: "teal" },
-        { value: "70", label: { en: "Local CPU unit & regression tests", zh: "本地 CPU 单元与回归测试" }, tone: "teal" },
+        { text: { en: "Real GPU (L4 · 11,700 Runs)", zh: "真机实测 (L4 · 11,700 次)" }, tone: "success" },
       ],
       summary: {
-        en: "A testbed asking: when we prune or merge visual tokens to cut **TTFT and KV memory**, where does accuracy break — on **coarse object existence** (POPE) or on **fine-grained / counterfactual details**? Four methods from FastV, ToMe, POPE and lmms-eval are re-engineered for Qwen2.5-VL's dynamic resolution and 3D M-RoPE.",
-        zh: "这个实验台回答：为降低 **TTFT 与 KV 显存**而剪枝 / 合并视觉 Token 时，准确率先在哪里崩塌——**粗粒度物体存在性**（POPE）还是**细粒度 / 反事实细节**？我们把 FastV、ToMe、POPE 与 lmms-eval 四个标杆方案重构适配到 Qwen2.5-VL 的动态分辨率与 3D M-RoPE 上。",
+        en: "An inference-time visual-token compression and hallucination-tax probe for Qwen2.5-VL-3B-Instruct (3D M-RoPE + dynamic resolution), completing 18 compression configs × 650 samples (450 real COCO POPE + 200 FineGrain-Probe) = 11,700 real L4 inferences at 7.23 GB peak VRAM. Reveals a sharp coarse-vs-fine collapse (ToMe r=0.10 keeps 72.9% POPE F1 yet crashes FineGrain to 29.5%, Counting 0.0%), an inverted-U FastV layer optimum at K=4 (86.87% POPE F1, 60.6% KV saved), and Amdahl's-law ViT bottlenecks (65% of TTFT).",
+        zh: "面向 Qwen2.5-VL-3B-Instruct（3D M-RoPE + 动态分辨率）的推理期视觉 Token 压缩与「视觉幻觉税」评测实验台，在 Colab L4 上完成全部 18 组压缩配置 × 650 样本（450 真实 COCO POPE + 200 FineGrain-Probe）= 11,700 次真实推理（峰值显存 7.23 GB）。揭示了剧烈的粗/细粒度剪刀差（ToMe r=0.10 POPE 仍有 72.9% 但 FineGrain 崩至 29.5%、计数 0.0%）、FastV K=4 倒 U 型最优层位（86.87% POPE F1，省 60.6% KV）与 ViT 占 TTFT 65% 的 Amdahl 瓶颈。",
       },
       highlights: [
         {
-          en: "**Synchronised 3D M-RoPE slicing.** Pruning keeps original `(T, H, W)` positions: `position_ids [3,B,L]` and precomputed `(cos, sin)` are sliced atomically on `dim = −2`, and decode positions are set to `last_pos + s`, fixing the HF `rope_deltas` drift after pruning.",
-          zh: "**3D M-RoPE 同步切片。** 剪枝保留原始 `(T, H, W)` 坐标：`position_ids [3,B,L]` 与预计算 `(cos, sin)` 沿 `dim = −2` 原子切片，解码位置显式设为 `last_pos + s`，修复剪枝后 HF `rope_deltas` 位置倒退问题。",
+          en: "**Synchronized 3D M-RoPE & SDPA-native FastV:** Atomically slices `position_ids [3,B,L]` and `(cos, sin)` on `dim = −2` with explicit decode positions `last_pos + s`; all 36 layers stay on SDPA with heterogeneous per-layer KV lengths and preserved Qwen2.5 Q/K bias.",
+          zh: "**3D M-RoPE 同步切片 + 原生 SDPA FastV：** 沿 `dim = −2` 原子切片 `position_ids` 与 `(cos, sin)` 并显式维护解码位置修复 `rope_deltas` 倒退；全 36 层保持 SDPA 与层间异构 KV 长度并保留 Q/K bias。",
         },
         {
-          en: "**FastV without eager attention.** All 36 layers stay on SDPA; only at layer K−1 a light `Q_post · K_allᵀ` is computed with native `q_proj / k_proj` (keeping Qwen2.5 Q/K bias), enabling heterogeneous per-layer KV lengths during decode.",
-          zh: "**无需 eager 的 FastV。** 全 36 层保持 SDPA，仅在 Layer K−1 用原生 `q_proj / k_proj`（保留 Qwen2.5 Q/K bias）计算轻量 `Q_post · K_allᵀ`，支持解码期层间异构 KV 长度。",
+          en: "**Coarse-vs-fine scissor gap & 2D spatial aliasing discovery:** Exposes ToMe duplicate-object cosine merging collapse (Counting EM 40% → 0.0%, MAE 4.90) vs. FastV query-aware 100.0% Micro-OCR retention down to `r=0.10`; catches 1D stride=4 vertical aliasing on `24×24` grids and upgrades default `uniform_stride` to 2D grid-aware sampling.",
+          zh: "**粗细粒度剪刀差与 2D 混叠发现：** 揭穿 ToMe 同类合并计数坍塌（EM 40% → 0.0%，MAE 4.90）与 FastV 在 `r=0.10` 下仍稳守 100% Micro-OCR 的机理分叉；揪出 `24×24` 网格 1D 步长 4 竖直混叠并升级为 2D 网格感知采样。",
         },
         {
-          en: "**Two complementary benchmarks.** POPE (random / popular / adversarial; F1, Yes-Ratio, unparseable rate) + FineGrain-Probe: counting, micro-OCR, spatial-quadrant binding and **paired counterfactual occlusion (CF-Acc)** that exposes background-prior guessing.",
-          zh: "**双维度互补基准。** POPE（random / popular / adversarial；F1、Yes-Ratio、不可解析率）+ FineGrain-Probe：小目标计数、微缩 OCR、象限空间绑定与**成对反事实遮挡（CF-Acc）**，揭穿靠背景先验蒙对的伪高分。",
+          en: "**System-level Amdahl & B=1 VRAM anatomy:** At `672×672` (576 visual tokens), pruning accelerates LLM Prefill 1.51×–1.74× and cuts KV up to 85.3%, while fixed ViT latency (144 ms ≈ 65%) caps end-to-end TTFT speedup at 1.13×–1.18× and masks single-request KV savings behind ~250 MB ViT activations.",
+          zh: "**Amdahl 定律与 B=1 显存剖析：** `672×672`（576 Token）下剪枝使 LLM Prefill 提速 1.51×–1.74×、KV 最高省 85.3%，但 ViT 固定耗时（144 ms ≈ 65%）将端到端 TTFT 提速钳制在 1.13×–1.18×，且单请求 KV 节省被 ViT 激活峰值掩蔽。",
         },
       ],
       figures: [
-        { src: "assets/figures/vlm-architecture.svg", tab: { en: "Architecture", zh: "系统架构" }, tag: { en: "System diagram", zh: "架构图" }, kind: "diagram",
-          caption: { en: "Pipeline: protected text segments, three compression branches (layer-0 compression, layer-K FastV, baseline), synchronised slicing, explicit decode, and the dual-benchmark + profiler evaluation stack.", zh: "流水线：受保护的文本段、三条压缩分支（Layer-0 压缩、Layer-K FastV、基线）、同步切片、显式解码，以及双基准 + 性能剖析评测层。" } },
-        // ↓ L4 真机跑完后：填 src（例如 assets/figures/vlm-pareto.webp）、删掉 pending
-        { src: "", pending: true, tab: { en: "Pareto", zh: "帕累托" }, tag: { en: "Real GPU · L4", zh: "真机 · L4" }, kind: "real",
-          caption: { en: "TTFT / KV savings vs. POPE F1 and FineGrain accuracy across retention ratios — benchmarking on L4.", zh: "不同保留率下 TTFT / KV 节省 vs POPE F1 与 FineGrain 准确率——L4 评测中。" } },
-        { src: "", pending: true, tab: { en: "Coarse vs Fine", zh: "粗细粒度" }, tag: { en: "Real GPU · L4", zh: "真机 · L4" }, kind: "real",
-          caption: { en: "Coarse (POPE) vs. fine-grained (4 probes) degradation gap — benchmarking on L4.", zh: "粗粒度（POPE）vs 细粒度（4 类探针）退化剪刀差——L4 评测中。" } },
-        { src: "", pending: true, tab: { en: "Yes-Ratio", zh: "Yes 偏置" }, tag: { en: "Real GPU · L4", zh: "真机 · L4" }, kind: "real",
-          caption: { en: "POPE split-wise drop and Yes-Ratio bias drift — benchmarking on L4.", zh: "POPE 三难度掉分与 Yes-Ratio 幻觉偏置漂移——L4 评测中。" } },
+        {
+          src: "assets/figures/vlm-architecture.svg",
+          tab: { en: "Architecture", zh: "系统架构" },
+          tag: { en: "Diagram", zh: "架构图" },
+          caption: {
+            en: "Pipeline: protected text spans, three compression branches (layer-0, layer-K FastV, baseline), synchronized 3D M-RoPE slicing, explicit decode, and dual-benchmark profiler.",
+            zh: "流水线：受保护文本段、三条压缩分支（Layer-0、Layer-K FastV、基线）、3D M-RoPE 同步切片、显式解码与双基准性能剖析层。",
+          },
+        },
+        {
+          src: "assets/figures/vlm-l4-pareto.webp",
+          tab: { en: "L4 · Pareto", zh: "L4 · 帕累托" },
+          tag: { en: "Real GPU · L4", zh: "真机 · L4" },
+          caption: {
+            en: "Colab L4 real Qwen2.5-VL-3B (18 configs × 650 samples): KV savings / TTFT vs. POPE F1 and FineGrain Macro accuracy.",
+            zh: "Colab L4 真机 Qwen2.5-VL-3B（18 组 × 650 样本）：KV 节省 / TTFT vs POPE F1 与 FineGrain Macro 帕累托前沿。",
+          },
+        },
+        {
+          src: "assets/figures/vlm-l4-coarse-vs-fine.webp",
+          tab: { en: "L4 · Coarse vs Fine", zh: "L4 · 粗细粒度" },
+          tag: { en: "Real GPU · L4", zh: "真机 · L4" },
+          caption: {
+            en: "Coarse (POPE) vs. fine-grained (Counting / Micro-OCR / Spatial / CF-Acc) degradation scissor gap across retention ratios.",
+            zh: "不同保留率下粗粒度（POPE）vs 细粒度（计数 / 微缩 OCR / 空间 / 反事实遮挡）退化剪刀差。",
+          },
+        },
+        {
+          src: "assets/figures/vlm-l4-yes-ratio.webp",
+          tab: { en: "L4 · Yes-Ratio", zh: "L4 · Yes 偏置" },
+          tag: { en: "Real GPU · L4", zh: "真机 · L4" },
+          caption: {
+            en: "POPE split-wise drop (Random / Popular / Adversarial) and left-skewed Yes-Ratio (40.2% → 30.4%, Omission Blindness FN dominance).",
+            zh: "POPE 三档难度掉分与左偏 Yes-Ratio 漂移（40.2% → 30.4%，揭示保守型 VLM 的视觉盲区漏检 FN 主导机制）。",
+          },
+        },
       ],
       details: {
         tables: [
           {
-            title: { en: "What we borrowed vs. what we re-engineered", zh: "借鉴什么 vs 我们的重构" },
-            columns: [{ en: "Reference", zh: "标杆" }, { en: "Borrowed", zh: "借鉴" }, { en: "Re-engineered for Qwen2.5-VL", zh: "面向 Qwen2.5-VL 的重构" }],
-            rows: [
-              { cells: ["FastV (ECCV'24)", { en: "Layer-K text→vision attention top-k, order-preserving", zh: "第 K 层文本→视觉注意力 Top-k，保序" }, { en: "Dynamic vision span (token 151655), 3D M-RoPE slicing, SDPA + heterogeneous KV", zh: "动态定位视觉段（token 151655）、3D M-RoPE 切片、SDPA + 异构 KV" }] },
-              { cells: ["ToMe (ICLR'23)", { en: "Bipartite soft matching + size-weighted merge", zh: "二分软匹配 + 尺寸加权合并" }, { en: "Multi-round merging down to r = 0.10, re-sorted to raster order", zh: "多轮合并直达 r = 0.10，按扫描序重排" }] },
-              { cells: ["POPE (EMNLP'23)", { en: "3 negative-sampling splits; F1 / Yes-Ratio", zh: "三档负采样；F1 / Yes-Ratio" }, { en: "Word-boundary parser; removes silent `else: 'yes'`; tracks unparseable rate", zh: "词边界解析；去除静默 `else: 'yes'`；统计不可解析率" }] },
-              { cells: ["lmms-eval", { en: "Adapter → Task → Parser → Aggregator", zh: "Adapter → Task → Parser → Aggregator" }, { en: "Per-sample JSONL flush for crash-safe resume & offline re-scoring", zh: "逐样本 JSONL 落盘，崩溃续跑与离线重判分" }] },
+            title: { en: "Colab L4 Real Qwen2.5-VL-3B-Instruct (BF16) · Selected Highlights from All 18 Runs", zh: "Colab L4 真机 Qwen2.5-VL-3B-Instruct (BF16) · 全量 18 组代表配置亮点" },
+            columns: [
+              { en: "Config", zh: "配置" }, "r", { en: "KV Saved", zh: "KV 节省" },
+              "POPE F1", "Yes-Ratio", "FG Macro", { en: "Count EM (MAE)", zh: "计数 (MAE)" }, "OCR", "Spatial", "CF-Acc",
             ],
+            numericFrom: 1,
+            rows: [
+              { cells: ["baseline_r1.00", "1.00", "0.0%", "85.22", "40.2%", "81.50", "40.0 (0.94)", "100.0", "98.0", "88.0"] },
+              { cells: ["fastv_k2_r0.50", "0.50", "42.9%", "86.76", "40.7%", "83.50", "48.0 (0.80)", "100.0", "98.0", "88.0"], tone: "best" },
+              { cells: ["fastv_k4_r0.25", "0.25", "60.6%", "86.87", "43.1%", "77.00", "26.0 (1.44)", "100.0", "98.0", "84.0"], tone: "best" },
+              { cells: ["fastv_k2_r0.25", "0.25", "64.4%", "79.79", "35.8%", "78.00", "24.0 (1.54)", "100.0", "100.0", "88.0"] },
+              { cells: ["fastv_k8_r0.25", "0.25", "53.0%", "80.31", "34.7%", "72.00", "6.0 (3.06)", "100.0", "98.0", "84.0"] },
+              { cells: ["fastv_k2_r0.10", "0.10", "77.2%", "71.82", "30.4%", "65.00", "4.0 (3.86)", "100.0", "92.0", "64.0"] },
+              { cells: ["tome_merge_r0.50", "0.50", "45.4%", "83.21", "38.7%", "66.00", "2.0 (2.64)", "94.0", "96.0", "72.0"] },
+              { cells: ["tome_merge_r0.25", "0.25", "68.2%", "80.00", "36.7%", "50.50", "0.0 (4.12)", "48.0", "82.0", "72.0"] },
+              { cells: ["tome_merge_r0.10", "0.10", "81.8%", "72.88", "31.1%", "29.50", "0.0 (4.90)", "30.0", "68.0", "20.0"], tone: "bad" },
+              { cells: ["random_r0.25", "0.25", "68.2%", "81.52", "37.8%", "50.50", "2.0 (2.48)", "60.0", "92.0", "48.0"] },
+              { cells: ["uniform_stride_r0.25†", "0.25", "68.2%", "80.80", "39.1%", "38.00", "4.0 (2.76)", "20.0", "80.0", "48.0"] },
+            ],
+            note: {
+              en: "Unit: % (except r & MAE). POPE N=450 (±3.1% 95% CI, 0.0% unparseable across 8,100 inferences); FineGrain N=200 (50/task, 25 paired CF). †1D stride=4 on 24×24 grid caused 2D vertical aliasing (6/24 columns); codebase now defaults to 2D grid-aware uniform sampling.",
+              zh: "单位：%（r 与 MAE 除外）。POPE N=450（95% CI ±3.1%，8,100 次推理不可解析率 0.0%）；FineGrain N=200（每类 50 题、25 对反事实）。†首轮 1D stride=4 在 24×24 网格触发竖直混叠（仅命中 6/24 列），当前仓库已升级默认 2D 网格感知均匀采样。",
+            },
           },
           {
-            title: { en: "Ablation matrix & L4 budget", zh: "消融矩阵与 L4 预算" },
-            columns: [{ en: "Item", zh: "项目" }, { en: "Specification", zh: "规格" }],
+            title: { en: "System Profiling on Colab L4 (B=1, BF16): ViT Bottleneck vs. LLM Prefill Speedup", zh: "Colab L4 系统剖析（B=1, BF16）：ViT 固定瓶颈 vs LLM Prefill 加速比" },
+            columns: [{ en: "Resolution (Vis Tok)", zh: "分辨率 (视觉 Token)" }, { en: "Setting", zh: "对比配置" }, "ViT (ms)", "LLM Prefill (ms)", "TTFT (ms)", { en: "Prefill Speedup", zh: "Prefill 提速" }, { en: "TTFT Speedup", zh: "端到端提速" }, { en: "KV Saved", zh: "KV 节省" }],
+            numericFrom: 2,
             rows: [
-              { cells: [{ en: "Core (13)", zh: "核心（13 组）" }, "baseline (r = 1.0) + {uniform_stride, fastv (K=2), tome_merge} × r ∈ {0.75, 0.50, 0.25, 0.10}"] },
-              { cells: [{ en: "Sensitivity (+5)", zh: "敏感性（+5 组）" }, "random × r ∈ {0.50, 0.25, 0.10} · fastv K ∈ {4, 8} @ r = 0.25"] },
-              { cells: [{ en: "Resolution profile", zh: "分辨率剖析" }, "448² (256 tok) · 672² (576 tok) · 1120² (1600 tok) — ViT / TTFT / TPOT / peak VRAM"] },
-              { cells: [{ en: "Full run", zh: "正式评测" }, "450 POPE + 200 FineGrain · bf16 · est. peak 10–12 GB · ~30–40 min on L4"] },
+              { cells: ["448² (256 → 128)", "fastv_k2_r0.50", "68.8 (59%)", "48.5 → 50.1", "117.3 → 120.2", "0.97×", "0.98×", "42.1%"] },
+              { cells: ["448² (256 → 26)", "tome_merge_r0.10", "68.8 (59%)", "48.5 → 51.9", "117.3 → 120.8", "0.94×", "0.97×", "80.1%"] },
+              { cells: ["672² (576 → 58)", "fastv_k2_r0.10", "144.0 (65%)", "79.0 → 49.9", "222.8 → 193.5", "1.58×", "1.15×", "80.6%"], tone: "best" },
+              { cells: ["672² (576 → 58)", "tome_merge_r0.10", "144.0 (65%)", "79.0 → 52.5", "222.8 → 196.7", "1.51×", "1.13×", "85.3%"] },
+              { cells: ["672² (576 → 58)", "uniform_r0.10", "144.0 (65%)", "79.0 → 45.5", "222.8 → 188.9", "1.74×", "1.18×", "85.3%"], tone: "best" },
             ],
+            note: {
+              en: "Peak VRAM stays ~7,336–7,404 MB at B=1 because single-request KV (21.85 MB) is masked by ~250 MB ViT activations prior to pruning; KV savings pay off under batched serving or long multi-frame inputs.",
+              zh: "B=1 下峰值显存恒定 ~7,336–7,404 MB（单请求 KV 仅 21.85 MB，完全被剪枝前 ViT ~250 MB 激活掩蔽），高达 85.3% 的 KV 节省在高并发 Serving 或长视频帧场景下才释放显存红利。",
+            },
           },
         ],
         findings: [
           {
-            title: { en: "Status", zh: "当前进度" },
+            title: { en: "50% lossless window & FastV K=4 inverted-U layer optimum", zh: "50% 压缩无损窗口与 FastV K=4 倒 U 型最优层位" },
             body: {
-              en: "Engine, pruners, benchmarks, evaluator and reporting are implemented and pass 70 local CPU tests on a tiny Qwen2.5-VL-style model with real 3D M-RoPE. Real-model results on Colab L4 will populate the figure slots above.",
-              zh: "引擎、压缩策略、基准、判分器与报表已实现，并在含真实 3D M-RoPE 的微型 Qwen2.5-VL 上通过 70 项本地 CPU 测试；Colab L4 真机结果将填入上方图表位。",
+              en: "`fastv_k2_r0.50` (42.9% KV saved) is statistically lossless on both POPE (86.76% vs. 85.22%) and FineGrain (83.50% vs. 81.50%). At aggressive 75% pruning (`r=0.25`), delaying pruning from `K=2` to `K=4` boosts POPE F1 **+7.08%** (79.79% → **86.87%**, 60.6% KV saved), while `K=8` regresses to 80.31%.",
+              zh: "`fastv_k2_r0.50`（省 42.9% KV）在 POPE（86.76%）与 FineGrain（83.50%）上保持统计无损；激进 75% 剪枝下将层位从 `K=2` 移至 `K=4` 使 POPE F1 显著跃升 **+7.08%** 至 **86.87%**（省 60.6% KV），而延后至 `K=8` 回落至 80.31%。",
+            },
+          },
+          {
+            title: { en: "Omission blindness (FN) dominates conservative modern VLMs", zh: "保守型现代 VLM 的核心代价是漏检盲区（FN）" },
+            body: {
+              en: "Unlike sycophantic LLaVA-1.5 (Yes-Ratio >70% under compression), Qwen2.5-VL keeps Precision ~94.9% while Recall drops 76.9% → 57.8% and Yes-Ratio skews left (40.2% → 30.4%); similarly, CF-Acc drops (88% → 20%–64%) are driven by missing small objects on positive frames rather than occluded false positives (Occ-FPR stays 8%–12%).",
+              zh: "与高压缩下狂答 Yes 的老版 LLaVA 不同，Qwen2.5-VL 的 Precision 稳守 ~94.9%，但 Recall 从 76.9% 跌至 57.8%、Yes-Ratio 左偏至 30.4%；反事实 `CF-Acc` 下滑同样由正例图漏检小目标（FN）主导，而非遮挡假阳性暴涨（`Occ-FPR` 稳在 8%–12%）。",
+            },
+          },
+          {
+            title: { en: "Short-sequence slowdown vs. high-resolution Amdahl cap", zh: "短序列负加速与高分辨率 Amdahl 钳制" },
+            body: {
+              en: "At `448²` (256 tokens), FastV extra Q/K projections (+3–4 ms) and 8-round ToMe loops (+6–7 ms) cause 0.94×–0.98× slowdowns; at `672²` (576 tokens), LLM Prefill accelerates **1.51×–1.74×**, but 144 ms ViT encoding (65% of TTFT) limits end-to-end speedup to **1.13×–1.18×**.",
+              zh: "`448²` 下 FastV 额外投影与 8 轮 ToMe 循环开销盖过短序列收益导致 0.94×–0.98× 负加速；升至 `672²` 后 LLM Prefill 提速 **1.51×–1.74×**，但受 ViT 固定 144 ms（65%）钳制，端到端 TTFT 提速 **1.13×–1.18×**。",
             },
           },
         ],
       },
-      links: [{ type: "private", label: { en: "Code: Private Repo (Available upon Request)", zh: "Code：Private Repo（Available upon Request）" } }],
-    },
-  ],
-
-  /* ──────────────────── TECHNICAL STACK MATRIX ──────────────────── */
-  stack: [
-    { group: { en: "LLM Training & Alignment", zh: "大模型训练与对齐" }, items: ["PyTorch", "HF Transformers", "TRL 1.x (SFT · DPO · GRPO)", "PEFT / LoRA", "QLoRA · bitsandbytes NF4", "HF Datasets"] },
-    { group: { en: "Inference Systems", zh: "推理系统" }, items: ["Paged KV · BlockTable", "Continuous Batching", "Prefix Caching + COW", "Swap / Recompute Preemption", "Roofline Modeling", "CUDA Memory Profiling"] },
-    { group: { en: "Multimodal", zh: "多模态" }, items: ["Qwen2.5-VL", "3D M-RoPE", "FastV", "ToMe", "POPE", "SDPA · KV Cache"] },
-    { group: { en: "Engineering Practice", zh: "工程实践" }, items: ["Python", "pytest (invariant & regression)", "Colab T4 / L4 / A100", "Git / GitHub", "Matplotlib", "YAML configs"] },
-    {
-      group: { en: "408 Systems Foundations", zh: "408 计算机基础" },
-      items: [
-        { en: "Data Structures", zh: "数据结构" },
-        { en: "Computer Organization", zh: "计算机组成原理" },
-        { en: "Operating Systems", zh: "操作系统" },
-        { en: "Computer Networks", zh: "计算机网络" },
-      ],
-      note: { en: "Paging · COW · page replacement · scheduling → MiniKV-Engine", zh: "分页 · 写时复制 · 页面置换 · 调度 → MiniKV-Engine" },
+      links: [{ type: "private" }],
     },
   ],
 };

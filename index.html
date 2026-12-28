@@ -1,62 +1,46 @@
 <!doctype html>
-<html lang="zh-CN" data-theme="light">
+<html lang="zh-CN">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <title>Research Homepage</title>
-  <meta name="description" content="Undergraduate CS research homepage: LLM post-training (RLVR), AI infra (paged KV cache), efficient multimodal inference." />
-  <meta name="color-scheme" content="light dark" />
-  <meta name="theme-color" content="#FAF9F6" />
+  <title>Your Name</title>
+  <meta name="description" content="Undergraduate CS homepage: LLM post-training, inference systems, and multimodal efficiency." />
   <meta property="og:type" content="website" />
-  <meta property="og:title" content="Research Homepage" />
+  <meta property="og:title" content="Your Name" />
   <meta property="og:url" content="https://rust0401.github.io/" />
   <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml" />
   <link rel="stylesheet" href="css/style.css" />
-  <!-- 首帧前确定主题与语言，避免闪烁（FOUC） -->
-  <script>
-    (function () {
-      try {
-        var q = new URLSearchParams(location.search);
-        var t = q.get("theme") || localStorage.getItem("theme") || "light";
-        document.documentElement.setAttribute("data-theme", t === "dark" ? "dark" : "light");
-        if (!matchMedia("(prefers-reduced-motion: reduce)").matches) document.documentElement.classList.add("motion");
-      } catch (e) {}
-    })();
-  </script>
   <script type="module" src="js/main.js"></script>
 </head>
-<body>
+<body id="top">
   <a class="skip-link" href="#main">Skip to content</a>
 
-  <header class="site-header" id="top">
-    <div class="container header-inner">
-      <a class="brand" href="#about" id="brand"></a>
-      <nav class="site-nav" id="site-nav" aria-label="Primary"></nav>
-      <div class="header-actions">
-        <div class="lang-switch" role="group" aria-label="Language">
-          <button type="button" data-lang="zh" lang="zh-CN">中</button>
-          <button type="button" data-lang="en" lang="en">EN</button>
-        </div>
-        <button type="button" class="icon-btn" id="theme-toggle" aria-label="Toggle dark mode">
-          <svg class="i-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M4.6 4.6l1.6 1.6M17.8 17.8l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.6 19.4l1.6-1.6M17.8 6.2l1.6-1.6"/></svg>
-          <svg class="i-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.2 14.6A8.4 8.4 0 0 1 9.4 3.8a8.4 8.4 0 1 0 10.8 10.8z"/></svg>
-        </button>
-        <button type="button" class="icon-btn menu-btn" id="menu-toggle" aria-expanded="false" aria-controls="mobile-nav" aria-label="Menu">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
-        </button>
+  <nav class="navbar" aria-label="Primary">
+    <div class="container-lg navbar-inner">
+      <a class="navbar-brand" href="#top" id="brand"></a>
+      <button type="button" class="navbar-toggler" id="menu-toggle" aria-expanded="false" aria-controls="navbar-collapse">
+        Menu
+      </button>
+      <div class="navbar-collapse" id="navbar-collapse">
+        <div class="navbar-nav" id="site-nav"></div>
+        <button type="button" class="nav-link lang-toggle" id="lang-toggle" aria-label="Switch language">EN</button>
       </div>
     </div>
-    <nav class="mobile-nav" id="mobile-nav" aria-label="Mobile" hidden></nav>
-  </header>
+  </nav>
 
-  <main id="main">
-    <section id="about" class="hero container" aria-label="About"></section>
-    <section id="methodology" class="section container"></section>
-    <section id="projects" class="section container"></section>
-    <section id="stack" class="section container"></section>
+  <main class="container-lg page-main" id="main">
+    <div class="layout-grid">
+      <aside class="sidebar" id="sidebar" aria-label="Profile"></aside>
+      <div class="content-col">
+        <section class="card card-about" id="about" aria-label="About Me"></section>
+        <section class="card card-edu" id="education" aria-label="Education and Skills"></section>
+        <section class="card card-list" id="news" aria-label="News"></section>
+        <section class="card card-list" id="projects" aria-label="Selected Projects"></section>
+      </div>
+    </div>
   </main>
 
-  <footer id="contact" class="site-footer"></footer>
+  <footer class="site-footer" id="footer"></footer>
 
   <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Figure viewer" hidden>
     <div class="lb-backdrop" data-lb-close></div>
@@ -74,7 +58,7 @@
   </div>
 
   <noscript>
-    <div class="container noscript">This homepage renders its content with JavaScript. Please enable JavaScript. / 本主页需启用 JavaScript 以显示内容。</div>
+    <div class="container-lg noscript">Please enable JavaScript to view this homepage. / 本主页需要启用 JavaScript 以显示内容。</div>
   </noscript>
 </body>
 </html>

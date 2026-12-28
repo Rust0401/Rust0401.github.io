@@ -1,21 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 360" role="img" aria-label="Avatar placeholder">
-  <defs>
-    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="#F2EFE9"/>
-      <stop offset="100%" stop-color="#E5E9F0"/>
-    </linearGradient>
-    <pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse">
-      <path d="M24 0H0v24" fill="none" stroke="#1B365D" stroke-opacity=".05" stroke-width="1"/>
-    </pattern>
-  </defs>
-  <rect width="360" height="360" fill="url(#bg)"/>
-  <rect width="360" height="360" fill="url(#grid)"/>
-  <!-- Subtle academic frame corners -->
-  <path d="M26 52V26h26M308 26h26v26M334 308v26h-26M52 334H26v-26" fill="none" stroke="#1B365D" stroke-opacity=".28" stroke-width="2" stroke-linecap="square"/>
-  <!-- Minimal silhouette -->
-  <circle cx="180" cy="134" r="46" fill="#1B365D" fill-opacity=".14" stroke="#1B365D" stroke-opacity=".34" stroke-width="2"/>
-  <path d="M98 286c8-52 40-82 82-82s74 30 82 82" fill="#1B365D" fill-opacity=".12" stroke="#1B365D" stroke-opacity=".34" stroke-width="2" stroke-linecap="round"/>
-  <!-- Subtle teal accent bar & label -->
-  <rect x="154" y="304" width="52" height="3" rx="1.5" fill="#0F766E" fill-opacity=".65"/>
-  <text x="180" y="328" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Consolas, monospace" font-size="13" letter-spacing="2" fill="#1B365D" fill-opacity=".68">PHOTO</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 360" role="img" aria-label="Portrait placeholder">
+  <rect width="360" height="360" fill="#eef1f5"/>
+  <circle cx="180" cy="138" r="52" fill="#ced4da"/>
+  <path d="M84 316c10-64 46-98 96-98s86 34 96 98" fill="#ced4da"/>
 </svg>
