@@ -114,8 +114,8 @@ export default {
       year: "2026",
       date: { en: "Dec", zh: "12月" },
       text: {
-        en: "Finished full Colab L4 benchmark (18 configs × 650 samples = 11,700 Qwen2.5-VL-3B inferences) and 81 regression tests for [VLM-Hallucination-Probe](#p-vlm-hallucination-probe); `fastv_k4_r0.25` reached 86.87% POPE F1 at 60.6% KV savings.",
-        zh: "完成 [VLM-Hallucination-Probe](#p-vlm-hallucination-probe) 在 Colab L4 上的全量 18 组真机消融（11,700 次 Qwen2.5-VL-3B 推理）与 81 项回归测试，`fastv_k4_r0.25` 在节省 60.6% KV 下取得 86.87% POPE F1。",
+        en: "Finished full Colab L4 benchmark (18 configs + 2 A/B verifications + 448²/672²/1120² 1600-tok profile, 13,000 Qwen2.5-VL-3B inferences) and 81 tests for [VLM-Hallucination-Probe](#p-vlm-hallucination-probe): `fastv_k4_r0.25` reached 86.87% POPE F1 (60.6% KV saved) and 2D stride lifted OCR +44.0%.",
+        zh: "完成 [VLM-Hallucination-Probe](#p-vlm-hallucination-probe) Colab L4 全量 18 组 + 2 组真机 A/B 补测 + 1120²（1600 tok）三档 Profile（累计 13,000 次 Qwen2.5-VL-3B 推理）与 81 项测试：`fastv_k4_r0.25` 达 86.87% POPE F1（省 60.6% KV），2D 采样修复使 OCR 暴涨 +44.0%。",
       },
       badge: { text: { en: "L4 Done", zh: "真机完工" }, tone: "success" },
     },
@@ -507,14 +507,14 @@ export default {
         zh: "VLM-Hallucination-Probe：Qwen2.5-VL 视觉 Token 压缩与视觉幻觉税分析",
       },
       coverIndex: 1, // vlm-l4-pareto.webp
-      meta: "Qwen2.5-VL-3B-Instruct (BF16) · FastV / ToMe / 2D-Uniform / Random · 11,700 L4 Inferences · 81 pytest tests",
+      meta: "Qwen2.5-VL-3B-Instruct (BF16) · FastV / ToMe / 2D-Uniform / Random · 13,000 L4 Inferences · 81 pytest tests",
       venue: { en: "Multimodal Research Project, 2026", zh: "多模态科研项目 · 2026" },
       badges: [
-        { text: { en: "Real GPU (L4 · 11,700 Runs)", zh: "真机实测 (L4 · 11,700 次)" }, tone: "success" },
+        { text: { en: "Real GPU (L4 · 13,000 Runs)", zh: "真机实测 (L4 · 13,000 次)" }, tone: "success" },
       ],
       summary: {
-        en: "An inference-time visual-token compression and hallucination-tax probe for Qwen2.5-VL-3B-Instruct (3D M-RoPE + dynamic resolution), completing 18 compression configs × 650 samples (450 real COCO POPE + 200 FineGrain-Probe) = 11,700 real L4 inferences at 7.23 GB peak VRAM. Reveals a sharp coarse-vs-fine collapse (ToMe r=0.10 keeps 72.9% POPE F1 yet crashes FineGrain to 29.5%, Counting 0.0%), an inverted-U FastV layer optimum at K=4 (86.87% POPE F1, 60.6% KV saved), and Amdahl's-law ViT bottlenecks (65% of TTFT).",
-        zh: "面向 Qwen2.5-VL-3B-Instruct（3D M-RoPE + 动态分辨率）的推理期视觉 Token 压缩与「视觉幻觉税」评测实验台，在 Colab L4 上完成全部 18 组压缩配置 × 650 样本（450 真实 COCO POPE + 200 FineGrain-Probe）= 11,700 次真实推理（峰值显存 7.23 GB）。揭示了剧烈的粗/细粒度剪刀差（ToMe r=0.10 POPE 仍有 72.9% 但 FineGrain 崩至 29.5%、计数 0.0%）、FastV K=4 倒 U 型最优层位（86.87% POPE F1，省 60.6% KV）与 ViT 占 TTFT 65% 的 Amdahl 瓶颈。",
+        en: "An inference-time visual-token compression and hallucination-tax probe for Qwen2.5-VL-3B-Instruct (3D M-RoPE + dynamic resolution), completing 18 core configs + 2 A/B verifications × 650 samples = 13,000 real L4 inferences plus 3-resolution profiling (448² / 672² / 1120² up to 1,600 visual tokens). Reveals sharp coarse-vs-fine collapse (ToMe r=0.10 keeps 72.9% POPE F1 yet crashes FineGrain to 29.5%), a FastV K=4 layer optimum (86.87% POPE F1, 60.6% KV saved), +44.0% OCR recovery via 2D grid-aware sampling, and 4.11× LLM Prefill speedup at 1120² capped at 1.32× end-to-end by the 70% ViT wall.",
+        zh: "面向 Qwen2.5-VL-3B-Instruct（3D M-RoPE + 动态分辨率）的推理期视觉 Token 压缩与「视觉幻觉税」评测实验台，在 Colab L4 上完成 18 组主消融 + 2 组真机 A/B 补测 × 650 样本 = 13,000 次真实推理及 3 档真机分辨率剖析（448² / 672² / 1120² 达 1,600 视觉 Token）。揭示了剧烈的粗/细粒度剪刀差（ToMe r=0.10 POPE 仍有 72.9% 但 FineGrain 崩至 29.5%）、FastV K=4 最优层位（86.87% POPE F1，省 60.6% KV）、2D 网格采样修复带来 +44.0% OCR 暴涨，以及 1120² 下 LLM Prefill 4.11× 提速却被占 70% 的 ViT 墙钳制在端到端 1.32×。",
       },
       highlights: [
         {
@@ -522,12 +522,12 @@ export default {
           zh: "**3D M-RoPE 同步切片 + 原生 SDPA FastV：** 沿 `dim = −2` 原子切片 `position_ids` 与 `(cos, sin)` 并显式维护解码位置修复 `rope_deltas` 倒退；全 36 层保持 SDPA 与层间异构 KV 长度并保留 Q/K bias。",
         },
         {
-          en: "**Coarse-vs-fine scissor gap & 2D spatial aliasing discovery:** Exposes ToMe duplicate-object cosine merging collapse (Counting EM 40% → 0.0%, MAE 4.90) vs. FastV query-aware 100.0% Micro-OCR retention down to `r=0.10`; catches 1D stride=4 vertical aliasing on `24×24` grids and upgrades default `uniform_stride` to 2D grid-aware sampling.",
-          zh: "**粗细粒度剪刀差与 2D 混叠发现：** 揭穿 ToMe 同类合并计数坍塌（EM 40% → 0.0%，MAE 4.90）与 FastV 在 `r=0.10` 下仍稳守 100% Micro-OCR 的机理分叉；揪出 `24×24` 网格 1D 步长 4 竖直混叠并升级为 2D 网格感知采样。",
+          en: "**Coarse-vs-fine scissor gap & real-GPU 2D A/B closure:** Exposes ToMe duplicate-object cosine merging collapse (Counting EM 40% → 0.0%, MAE 4.90) vs. FastV 100.0% Micro-OCR down to `r=0.10`; upgrading 1D stride=4 aliasing to 2D `12×12` sampling recovers **+44.0% OCR** (20% → 64%) and **+21.5% FineGrain Macro** (38.0% → 59.5%) on L4.",
+          zh: "**粗细粒度剪刀差与 2D 混叠真机 A/B 闭环：** 揭穿 ToMe 同类合并计数坍塌（EM 40% → 0.0%，MAE 4.90）与 FastV `r=0.10` 稳守 100% Micro-OCR；将 1D 混叠升级为 2D `12×12` 采样后同机 L4 补测 **OCR +44.0%（20% → 64%）**、**FineGrain +21.5%（38.0% → 59.5%）**。",
         },
         {
-          en: "**System-level Amdahl & B=1 VRAM anatomy:** At `672×672` (576 visual tokens), pruning accelerates LLM Prefill 1.51×–1.74× and cuts KV up to 85.3%, while fixed ViT latency (144 ms ≈ 65%) caps end-to-end TTFT speedup at 1.13×–1.18× and masks single-request KV savings behind ~250 MB ViT activations.",
-          zh: "**Amdahl 定律与 B=1 显存剖析：** `672×672`（576 Token）下剪枝使 LLM Prefill 提速 1.51×–1.74×、KV 最高省 85.3%，但 ViT 固定耗时（144 ms ≈ 65%）将端到端 TTFT 提速钳制在 1.13×–1.18×，且单请求 KV 节省被 ViT 激活峰值掩蔽。",
+          en: "**1120² (1,600-tok) Amdahl wall & staged LLM VRAM:** At `1120×1120`, pruning achieves **2.93×–4.11×** LLM Prefill speedup, **88.3%** KV savings, and **−158.4 MB** real `llm_peak_vram_mb` drop at B=1, while ViT latency (483 ms ≈ 70%) caps end-to-end TTFT speedup at **1.25×–1.32×**.",
+          zh: "**1120²（1,600 tok）Amdahl 墙与分阶段 LLM 显存实测：** `1120×1120` 下 LLM Prefill 爆发 **2.93×–4.11×** 提速、KV 省 **88.3%**、独立观测的 `llm_peak_vram_mb` 实降 **−158.4 MB**，但 ViT 耗时（483 ms ≈ 70%）将端到端 TTFT 钳制在 **1.25×–1.32×**。",
         },
       ],
       figures: [
@@ -589,26 +589,30 @@ export default {
               { cells: ["tome_merge_r0.10", "0.10", "81.8%", "72.88", "31.1%", "29.50", "0.0 (4.90)", "30.0", "68.0", "20.0"], tone: "bad" },
               { cells: ["random_r0.25", "0.25", "68.2%", "81.52", "37.8%", "50.50", "2.0 (2.48)", "60.0", "92.0", "48.0"] },
               { cells: ["uniform_stride_r0.25†", "0.25", "68.2%", "80.80", "39.1%", "38.00", "4.0 (2.76)", "20.0", "80.0", "48.0"] },
+              { cells: ["uniform_stride_2d_r0.25★", "0.25", "68.2%", "82.88", "40.2%", "59.50", "6.0 (2.00)", "64.0", "88.0", "80.0"], tone: "best" },
+              { cells: ["fastv_k2_last_r0.25★", "0.25", "64.4%", "80.31", "36.2%", "79.50", "30.0 (1.28)", "100.0", "100.0", "88.0"] },
             ],
             note: {
-              en: "Unit: % (except r & MAE). POPE N=450 (±3.1% 95% CI, 0.0% unparseable across 8,100 inferences); FineGrain N=200 (50/task, 25 paired CF). †1D stride=4 on 24×24 grid caused 2D vertical aliasing (6/24 columns); codebase now defaults to 2D grid-aware uniform sampling.",
-              zh: "单位：%（r 与 MAE 除外）。POPE N=450（95% CI ±3.1%，8,100 次推理不可解析率 0.0%）；FineGrain N=200（每类 50 题、25 对反事实）。†首轮 1D stride=4 在 24×24 网格触发竖直混叠（仅命中 6/24 列），当前仓库已升级默认 2D 网格感知均匀采样。",
+              en: "Unit: % (except r & MAE). POPE N=450 (±3.1% 95% CI, 0.0% unparseable); FineGrain N=200 (50/task, 25 paired CF). †1D stride=4 vertical aliasing; ★real-GPU L4 A/B verification (2D stride lifts OCR +44.0%, CF-Acc +32.0%, FG +21.5%; last_token slightly edges post_vision_mean at FG 79.5% vs. 78.0%).",
+              zh: "单位：%（r 与 MAE 除外）。POPE N=450（95% CI ±3.1%，不可解析率 0.0%）；FineGrain N=200（每类 50 题、25 对反事实）。†旧 1D 竖直混叠；★同机 L4 补测 A/B 对照（2D 采样使 OCR +44.0%、CF-Acc +32.0%、FG +21.5%，确立 FastV >> 2D Uniform > Random ≈ ToMe >> 1D 清晰层级；`last_token` 略优于 `post_vision_mean`）。",
             },
           },
           {
-            title: { en: "System Profiling on Colab L4 (B=1, BF16): ViT Bottleneck vs. LLM Prefill Speedup", zh: "Colab L4 系统剖析（B=1, BF16）：ViT 固定瓶颈 vs LLM Prefill 加速比" },
-            columns: [{ en: "Resolution (Vis Tok)", zh: "分辨率 (视觉 Token)" }, { en: "Setting", zh: "对比配置" }, "ViT (ms)", "LLM Prefill (ms)", "TTFT (ms)", { en: "Prefill Speedup", zh: "Prefill 提速" }, { en: "TTFT Speedup", zh: "端到端提速" }, { en: "KV Saved", zh: "KV 节省" }],
+            title: { en: "System Profiling on Colab L4 (B=1, BF16): 448² / 672² / 1120² (1,600 Visual Tokens)", zh: "Colab L4 三档真机分辨率剖析（B=1, BF16）：448² / 672² / 1120²（1,600 视觉 Token）" },
+            columns: [{ en: "Resolution (Vis Tok)", zh: "分辨率 (视觉 Token)" }, { en: "Setting", zh: "对比配置" }, "ViT (ms)", "LLM Prefill (ms)", "TTFT (ms)", { en: "Prefill Speedup", zh: "Prefill 提速" }, { en: "TTFT Speedup", zh: "端到端提速" }, { en: "KV Saved", zh: "KV 节省" }, { en: "LLM Peak ΔVRAM", zh: "LLM 显存变化" }],
             numericFrom: 2,
             rows: [
-              { cells: ["448² (256 → 128)", "fastv_k2_r0.50", "68.8 (59%)", "48.5 → 50.1", "117.3 → 120.2", "0.97×", "0.98×", "42.1%"] },
-              { cells: ["448² (256 → 26)", "tome_merge_r0.10", "68.8 (59%)", "48.5 → 51.9", "117.3 → 120.8", "0.94×", "0.97×", "80.1%"] },
-              { cells: ["672² (576 → 58)", "fastv_k2_r0.10", "144.0 (65%)", "79.0 → 49.9", "222.8 → 193.5", "1.58×", "1.15×", "80.6%"], tone: "best" },
-              { cells: ["672² (576 → 58)", "tome_merge_r0.10", "144.0 (65%)", "79.0 → 52.5", "222.8 → 196.7", "1.51×", "1.13×", "85.3%"] },
-              { cells: ["672² (576 → 58)", "uniform_r0.10", "144.0 (65%)", "79.0 → 45.5", "222.8 → 188.9", "1.74×", "1.18×", "85.3%"], tone: "best" },
+              { cells: ["448² (256 → 128)", "fastv_k2_r0.50", "70.2 (58%)", "50.8 → 51.2", "122.7 → 121.4", "0.99×", "1.01×", "42.1%", "−9.5 MB"] },
+              { cells: ["448² (256 → 26)", "tome_merge_r0.10", "70.8 (57%)", "50.8 → 53.3", "122.7 → 124.0", "0.95×", "0.99×", "80.1%", "−18.8 MB"] },
+              { cells: ["672² (576 → 144)", "uniform_r0.25", "144.5 (75%)", "78.5 → 48.7", "223.2 → 193.1", "1.61×", "1.16×", "71.2%", "−47.6 MB"] },
+              { cells: ["1120² (1600 → 400)", "fastv_k2_r0.25", "480.4 (70%)", "208.2 → 71.0", "690.9 → 551.5", "2.93×", "1.25×", "69.5%", "−54.2 MB"], tone: "best" },
+              { cells: ["1120² (1600 → 160)", "fastv_k2_r0.10", "474.6 (70%)", "208.2 → 56.4", "690.9 → 531.0", "3.69×", "1.30×", "83.4%", "−54.2 MB"], tone: "best" },
+              { cells: ["1120² (1600 → 160)", "tome_merge_r0.10", "482.9 (70%)", "208.2 → 54.9", "690.9 → 537.9", "3.79×", "1.28×", "88.3%", "−106.5 MB"] },
+              { cells: ["1120² (1600 → 160)", "uniform_r0.10", "473.9 (70%)", "208.2 → 50.6", "690.9 → 524.5", "4.11×", "1.32×", "88.3%", "−158.4 MB"], tone: "best" },
             ],
             note: {
-              en: "Peak VRAM stays ~7,336–7,404 MB at B=1 because single-request KV (21.85 MB) is masked by ~250 MB ViT activations prior to pruning; KV savings pay off under batched serving or long multi-frame inputs.",
-              zh: "B=1 下峰值显存恒定 ~7,336–7,404 MB（单请求 KV 仅 21.85 MB，完全被剪枝前 ViT ~250 MB 激活掩蔽），高达 85.3% 的 KV 节省在高并发 Serving 或长视频帧场景下才释放显存红利。",
+              en: "Exact additive median-run triplets (ViT + LLM == TTFT). Total peak VRAM (7,364–7,637 MB) is masked by pre-pruning ViT activations, while post-ViT staged llm_peak_vram_mb cleanly reveals −54.2 / −106.5 / −158.4 MB real savings at 1120² (B=1).",
+              zh: "严格可加中位数单次三元组（`ViT + LLM == TTFT`）。总峰值显存（7,364–7,637 MB）被剪枝前 ViT 激活掩蔽，ViT 后独立观测的 `llm_peak_vram_mb` 在 1120²（B=1）下实测直降 −54.2 / −106.5 / −158.4 MB。",
             },
           },
         ],
@@ -628,10 +632,10 @@ export default {
             },
           },
           {
-            title: { en: "Short-sequence slowdown vs. high-resolution Amdahl cap", zh: "短序列负加速与高分辨率 Amdahl 钳制" },
+            title: { en: "From short-sequence slowdown to 1120² 4.11× LLM speedup & 70% ViT wall", zh: "从短序列负加速到 1120² 4.11× LLM 爆发与 70% ViT 墙" },
             body: {
-              en: "At `448²` (256 tokens), FastV extra Q/K projections (+3–4 ms) and 8-round ToMe loops (+6–7 ms) cause 0.94×–0.98× slowdowns; at `672²` (576 tokens), LLM Prefill accelerates **1.51×–1.74×**, but 144 ms ViT encoding (65% of TTFT) limits end-to-end speedup to **1.13×–1.18×**.",
-              zh: "`448²` 下 FastV 额外投影与 8 轮 ToMe 循环开销盖过短序列收益导致 0.94×–0.98× 负加速；升至 `672²` 后 LLM Prefill 提速 **1.51×–1.74×**，但受 ViT 固定 144 ms（65%）钳制，端到端 TTFT 提速 **1.13×–1.18×**。",
+              en: "At `448²` (256 tokens), FastV extra Q/K projections and 8-round ToMe loops cause 0.95×–0.99× slowdowns; at `1120²` (1,600 tokens), LLM Prefill jumps to **2.93×–4.11×** with **−54.2 to −158.4 MB** staged `llm_peak_vram_mb` savings, yet super-linear ViT scaling (72 → 145 → 483 ms, **70%** of TTFT) caps end-to-end speedup at **1.25×–1.32×**, motivating joint ViT+LLM pruning.",
+              zh: "`448²` 下 FastV 额外投影与 ToMe 8 轮循环导致 0.95×–0.99× 负加速；升至 `1120²`（1,600 tok）后 LLM Prefill 爆发至 **2.93×–4.11×**、`llm_peak_vram_mb` 实降 **−54.2 至 −158.4 MB**，但 ViT 超线性膨胀（72 → 145 → 483 ms，占 TTFT **70%**）将端到端提速钳制在 **1.25×–1.32×**，铁证未来必走 ViT+LLM 联合剪枝。",
             },
           },
         ],
